@@ -13,9 +13,144 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
+enum Status {
+  Volunteer
+  Organizer
+  Admin
+}
+
+enum Is_Active {
+  active
+  inactive
+  blocked
+}
+
+enum Priority {
+  high
+  medium
+  low
+}
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(50)
+  level     Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  users     User[]
+}
+
+model Address {
+  id        Int       @id @default(autoincrement())
+  location  String    @db.VarChar(128)
+  city      String    @db.VarChar(170)
+  country   String    @db.VarChar(100)
+  zipcode   String    @db.VarChar(10)
+  longitude Decimal   @db.Decimal(10, 8)
+  latitude  Decimal   @db.Decimal(11, 8)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  profiles  Profile[]
+  events    Event[]
+}
+
+model Profile {
+  id             Int      @id @default(autoincrement())
+  firstname      String   @db.VarChar(50)
+  lastname       String   @db.VarChar(100)
+  birthdate      DateTime
+  phone          String   @db.VarChar(20)
+  profil_picture String   @db.VarChar(50)
+  abilities      Json
+  address        Address  @relation(fields: [address_id], references: [id])
+  address_id     Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  status    Status   @default(Volunteer) // à modifier
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role_id   Int
+  role      Role     @relation(fields: [role_id], references: [id])
+}
+
+model Association {
+  id             Int            @id @default(autoincrement())
+  name           String         @db.VarChar(100)
+  fondation_date DateTime
+  email          String         @db.VarChar(255)
+  phone          String         @db.VarChar(20)
+  description    String
+  is_active      Is_Active
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  availabilities Availability[]
+}
+
+model Availability {
+  id             Int         @id @default(autoincrement())
+  start_date     DateTime
+  end_date       DateTime
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  association_id Int
+  association    Association @relation(fields: [association_id], references: [id])
+}
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(40)
+  date        DateTime
+  description String   @db.VarChar(255)
+  type        Priority
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Type {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(50)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  events    Event[]
+  presets   Preset[]
+}
+
+model Event {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(100)
+  start_date      DateTime
+  end_date        DateTime
+  description     String
+  people_expected Int
+  event_picture   String   @db.VarChar(50)
+  published       Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  address_id      Int
+  address         Address  @relation(fields: [address_id], references: [id])
+  type_id         Int
+  type            Type     @relation(fields: [type_id], references: [id])
+}
+
+model Ability {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(50)
+  createdAt DateTime @default(now())                                                                                                                                                                                                                                  
+  updatedAt DateTime @updatedAt
+}
+
+model Preset {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(50)
+  ability   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  type_id   Int
+  type      Type     @relation(fields: [type_id], references: [id])
 }
