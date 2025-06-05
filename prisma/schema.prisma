@@ -13,45 +13,72 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Status {
-  Volunteer
-  Organizer
-  Admin
+//pour user
+enum UserStatus {
+  VALIDATED
+  PENDING
+  BLOCKED
 }
 
-enum Is_Active {
-  active
-  inactive
-  blocked
+//pour association
+enum AssociationStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
 }
 
+//pour notif
 enum Priority {
-  high
-  medium
-  low
+  HIGH
+  MEDIUM
+  LOW
+}
+
+//pour score dans UserHasEventAndAbility
+enum Score {
+  ZERO
+  ONE
+  TWO
+  THREE
+  FOUR
+  FIVE
+}
+
+//pour token
+enum TokenType {
+  RESET
+  AUTHENTICATION
+}
+
+enum AssociationRole {
+  PRESIDENT
+  TREASURER
+  SECRETARY
+  MEMBER
 }
 
 model Role {
   id        Int      @id @default(autoincrement())
   name      String   @db.VarChar(50)
-  level     Int
+  level     Int      @db.SmallInt()
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   users     User[]
 }
 
 model Address {
-  id        Int       @id @default(autoincrement())
-  location  String    @db.VarChar(128)
-  city      String    @db.VarChar(170)
-  country   String    @db.VarChar(100)
-  zipcode   String    @db.VarChar(10)
-  longitude Decimal   @db.Decimal(10, 8)
-  latitude  Decimal   @db.Decimal(11, 8)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  profiles  Profile[]
-  events    Event[]
+  id           Int           @id @default(autoincrement())
+  location     String        @db.VarChar(128)
+  city         String        @db.VarChar(170)
+  country      String        @db.VarChar(100)
+  zipcode      String        @db.VarChar(10)
+  longitude    Decimal       @db.Decimal(10, 8)
+  latitude     Decimal       @db.Decimal(11, 8)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  profiles     Profile[]
+  events       Event[]
+  associations Association[]
 }
 
 model Profile {
@@ -60,56 +87,74 @@ model Profile {
   lastname       String   @db.VarChar(100)
   birthdate      DateTime
   phone          String   @db.VarChar(20)
-  profil_picture String   @db.VarChar(50)
+  profilePicture String   @db.VarChar(50)
   abilities      Json
-  address        Address  @relation(fields: [address_id], references: [id])
-  address_id     Int
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  addressId      Int
+  address        Address  @relation(fields: [addressId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  userId         Int      @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  status    Status   @default(Volunteer) // à modifier
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  role_id   Int
-  role      Role     @relation(fields: [role_id], references: [id])
+  id                       Int                      @id @default(autoincrement())
+  email                    String                   @unique
+  password                 String
+  status                   UserStatus               @default(PENDING)
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  roleId                   Int
+  role                     Role                     @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  profile                  Profile?               
+  availabilities           Availability[]
+  userHasNotifications     UserHasNotification[]
+  userHasEventAndAbilities UserHasEventAndAbility[]
+  userHasAssociations      UserHasAssociation[]
+  userHasAbilities         UserHasAbility[]
+  tokens                   Token[]
+  userHasEvents            UserHasEvent[]
 }
 
 model Association {
-  id             Int            @id @default(autoincrement())
-  name           String         @db.VarChar(100)
-  fondation_date DateTime
-  email          String         @db.VarChar(255)
-  phone          String         @db.VarChar(20)
-  description    String
-  is_active      Is_Active
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  availabilities Availability[]
+  id                  Int                  @id @default(autoincrement())
+  name                String               @db.VarChar(100)
+  fondationDate       DateTime
+  email               String               @db.VarChar(255)
+  phone               String               @db.VarChar(20)
+  description         String               @db.Text()
+  isActive            AssociationStatus    @default(ACTIVE)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  availabilities      Availability[]
+  addressId           Int
+  address             Address              @relation(fields: [addressId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  userHasAssociations UserHasAssociation[]
 }
 
 model Availability {
-  id             Int         @id @default(autoincrement())
-  start_date     DateTime
-  end_date       DateTime
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  association_id Int
-  association    Association @relation(fields: [association_id], references: [id])
+  id            Int         @id @default(autoincrement())
+  startDate     DateTime
+  endDate       DateTime
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  associationId Int
+  association   Association @relation(fields: [associationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId        Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
 model Notification {
-  id          Int      @id @default(autoincrement())
-  name        String   @db.VarChar(40)
-  date        DateTime
-  description String   @db.VarChar(255)
-  type        Priority
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                   Int                   @id @default(autoincrement())
+  name                 String                @db.VarChar(40)
+  date                 DateTime
+  description          String                @db.VarChar(255)
+  type                 Priority
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  userHasNotifications UserHasNotification[]
 }
 
 model Type {
@@ -122,35 +167,144 @@ model Type {
 }
 
 model Event {
-  id              Int      @id @default(autoincrement())
-  name            String   @db.VarChar(100)
-  start_date      DateTime
-  end_date        DateTime
-  description     String
-  people_expected Int
-  event_picture   String   @db.VarChar(50)
-  published       Int
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  address_id      Int
-  address         Address  @relation(fields: [address_id], references: [id])
-  type_id         Int
-  type            Type     @relation(fields: [type_id], references: [id])
+  id                Int               @id @default(autoincrement())
+  name              String            @db.VarChar(100)
+  startDate         DateTime
+  endDate           DateTime
+  description       String            @db.Text
+  peopleExpected    Int
+  eventPicture      String            @db.VarChar(50)
+  published         Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  addressId         Int
+  address           Address           @relation(fields: [addressId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  typeId            Int
+  type              Type              @relation(fields: [typeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  eventHasAbilities EventHasAbility[]
+  userHasEvents     UserHasEvent[]
+
+  UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
 model Ability {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(50)
-  createdAt DateTime @default(now())                                                                                                                                                                                                                                  
-  updatedAt DateTime @updatedAt
+  id                Int                @id @default(autoincrement())
+  name              String             @db.VarChar(50)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  eventHasAbilities EventHasAbility[]
+  presets           PresetHasAbility[]
+  users             UserHasAbility[]
+
+  UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
 model Preset {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(50)
+  id        Int                @id @default(autoincrement())
+  name      String             @db.VarChar(50)
   ability   Json
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  typeId    Int
+  type      Type               @relation(fields: [typeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  abilities PresetHasAbility[]
+}
+
+model UserHasNotification {
+  notificationId Int
+  notifications  Notification @relation(fields: [notificationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  userId         Int
+  users          User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  status         Boolean
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@id([notificationId, userId])
+}
+
+model UserHasEventAndAbility {
+  userId         Int
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId        Int
+  event          Event        @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  abilityId      Int
+  ability        Ability      @relation(fields: [abilityId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  availabilityId Int
+  availability   Availability @relation(fields: [availabilityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  score          Score        @default(ZERO)
+  startDate      DateTime
+  endDate        DateTime
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@id([userId, eventId, abilityId])
+}
+
+model PresetHasAbility {
+  abilityId Int
+  ability   Ability  @relation(fields: [abilityId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  presetId  Int
+  preset    Preset   @relation(fields: [presetId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  type_id   Int
-  type      Type     @relation(fields: [type_id], references: [id])
+
+  @@id([abilityId, presetId])
+}
+
+model EventHasAbility {
+  abilityId Int
+  ability   Ability  @relation(fields: [abilityId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([abilityId, eventId])
+}
+
+model UserHasAbility {
+  userId       Int
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  abilityId    Int
+  ability      Ability  @relation(fields: [abilityId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  averageScore Decimal  @db.Decimal(2, 1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@id([userId, abilityId])
+}
+
+model UserHasAssociation {
+  associationRole AssociationRole @default(MEMBER)
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  associationId   Int
+  association     Association     @relation(fields: [associationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@id([userId, associationId])
+}
+
+model Token {
+  id             Int       @id @default(autoincrement())
+  expirationDate DateTime
+  token          String    @db.VarChar(255)
+  refreshToken   String    @db.VarChar(255)
+  type           TokenType
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+model UserHasEvent {
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, eventId])
 }
