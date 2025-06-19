@@ -16,8 +16,8 @@ CREATE TABLE `Address` (
     `city` VARCHAR(170) NOT NULL,
     `country` VARCHAR(100) NOT NULL,
     `zipcode` VARCHAR(10) NOT NULL,
-    `longitude` DECIMAL(10, 8) NOT NULL,
-    `latitude` DECIMAL(11, 8) NOT NULL,
+    `longitude` DECIMAL(10, 8) NULL,
+    `latitude` DECIMAL(11, 8) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
@@ -32,7 +32,6 @@ CREATE TABLE `Profile` (
     `birthdate` DATETIME(3) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
     `profilePicture` VARCHAR(50) NOT NULL,
-    `abilities` JSON NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `addressId` INTEGER NOT NULL,
@@ -64,7 +63,7 @@ CREATE TABLE `Association` (
     `email` VARCHAR(255) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
     `description` TEXT NOT NULL,
-    `isActive` ENUM('ACTIVE', 'INACTIVE', 'BLOCKED') NOT NULL DEFAULT 'ACTIVE',
+    `status` ENUM('ACTIVE', 'INACTIVE', 'BLOCKED') NOT NULL DEFAULT 'ACTIVE',
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `addressId` INTEGER NOT NULL,
@@ -89,7 +88,6 @@ CREATE TABLE `Availability` (
 CREATE TABLE `Notification` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(40) NOT NULL,
-    `date` DATETIME(3) NOT NULL,
     `description` VARCHAR(255) NOT NULL,
     `type` ENUM('HIGH', 'MEDIUM', 'LOW') NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -140,7 +138,6 @@ CREATE TABLE `Ability` (
 CREATE TABLE `Preset` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(50) NOT NULL,
-    `ability` JSON NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `typeId` INTEGER NOT NULL,
@@ -166,8 +163,6 @@ CREATE TABLE `UserHasEventAndAbility` (
     `abilityId` INTEGER NOT NULL,
     `availabilityId` INTEGER NOT NULL,
     `score` ENUM('ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE') NOT NULL DEFAULT 'ZERO',
-    `startDate` DATETIME(3) NOT NULL,
-    `endDate` DATETIME(3) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
@@ -218,16 +213,14 @@ CREATE TABLE `UserHasAssociation` (
 
 -- CreateTable
 CREATE TABLE `Token` (
-    `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `expirationDate` DATETIME(3) NOT NULL,
     `token` VARCHAR(255) NOT NULL,
-    `refreshToken` VARCHAR(255) NOT NULL,
-    `type` ENUM('RESET', 'AUTHENTICATION') NOT NULL,
+    `type` ENUM('ACCESS', 'REFRESH', 'RESET') NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `userId` INTEGER NOT NULL,
 
-    PRIMARY KEY (`id`)
+    UNIQUE INDEX `Token_token_key`(`token`),
+    PRIMARY KEY (`type`, `userId`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
@@ -253,10 +246,10 @@ ALTER TABLE `User` ADD CONSTRAINT `User_roleId_fkey` FOREIGN KEY (`roleId`) REFE
 ALTER TABLE `Association` ADD CONSTRAINT `Association_addressId_fkey` FOREIGN KEY (`addressId`) REFERENCES `Address`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Availability` ADD CONSTRAINT `Availability_associationId_fkey` FOREIGN KEY (`associationId`) REFERENCES `Association`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Availability` ADD CONSTRAINT `Availability_associationId_fkey` FOREIGN KEY (`associationId`) REFERENCES `Association`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Availability` ADD CONSTRAINT `Availability_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Availability` ADD CONSTRAINT `Availability_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Event` ADD CONSTRAINT `Event_addressId_fkey` FOREIGN KEY (`addressId`) REFERENCES `Address`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -271,7 +264,7 @@ ALTER TABLE `Preset` ADD CONSTRAINT `Preset_typeId_fkey` FOREIGN KEY (`typeId`) 
 ALTER TABLE `UserHasNotification` ADD CONSTRAINT `UserHasNotification_notificationId_fkey` FOREIGN KEY (`notificationId`) REFERENCES `Notification`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasNotification` ADD CONSTRAINT `UserHasNotification_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasNotification` ADD CONSTRAINT `UserHasNotification_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `UserHasEventAndAbility` ADD CONSTRAINT `UserHasEventAndAbility_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
@@ -283,37 +276,37 @@ ALTER TABLE `UserHasEventAndAbility` ADD CONSTRAINT `UserHasEventAndAbility_even
 ALTER TABLE `UserHasEventAndAbility` ADD CONSTRAINT `UserHasEventAndAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasEventAndAbility` ADD CONSTRAINT `UserHasEventAndAbility_availabilityId_fkey` FOREIGN KEY (`availabilityId`) REFERENCES `Availability`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasEventAndAbility` ADD CONSTRAINT `UserHasEventAndAbility_availabilityId_fkey` FOREIGN KEY (`availabilityId`) REFERENCES `Availability`(`id`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 -- AddForeignKey
-ALTER TABLE `PresetHasAbility` ADD CONSTRAINT `PresetHasAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `PresetHasAbility` ADD CONSTRAINT `PresetHasAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `PresetHasAbility` ADD CONSTRAINT `PresetHasAbility_presetId_fkey` FOREIGN KEY (`presetId`) REFERENCES `Preset`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `EventHasAbility` ADD CONSTRAINT `EventHasAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `EventHasAbility` ADD CONSTRAINT `EventHasAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `EventHasAbility` ADD CONSTRAINT `EventHasAbility_eventId_fkey` FOREIGN KEY (`eventId`) REFERENCES `Event`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasAbility` ADD CONSTRAINT `UserHasAbility_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasAbility` ADD CONSTRAINT `UserHasAbility_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `UserHasAbility` ADD CONSTRAINT `UserHasAbility_abilityId_fkey` FOREIGN KEY (`abilityId`) REFERENCES `Ability`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasAssociation` ADD CONSTRAINT `UserHasAssociation_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasAssociation` ADD CONSTRAINT `UserHasAssociation_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasAssociation` ADD CONSTRAINT `UserHasAssociation_associationId_fkey` FOREIGN KEY (`associationId`) REFERENCES `Association`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasAssociation` ADD CONSTRAINT `UserHasAssociation_associationId_fkey` FOREIGN KEY (`associationId`) REFERENCES `Association`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Token` ADD CONSTRAINT `Token_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Token` ADD CONSTRAINT `Token_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasEvent` ADD CONSTRAINT `UserHasEvent_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasEvent` ADD CONSTRAINT `UserHasEvent_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `UserHasEvent` ADD CONSTRAINT `UserHasEvent_eventId_fkey` FOREIGN KEY (`eventId`) REFERENCES `Event`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `UserHasEvent` ADD CONSTRAINT `UserHasEvent_eventId_fkey` FOREIGN KEY (`eventId`) REFERENCES `Event`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
