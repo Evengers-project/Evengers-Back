@@ -46,8 +46,9 @@ enum Score {
 
 //pour token
 enum TokenType {
+  ACCESS
+  REFRESH
   RESET
-  AUTHENTICATION
 }
 
 enum AssociationRole {
@@ -71,9 +72,9 @@ model Address {
   location     String        @db.VarChar(128)
   city         String        @db.VarChar(170)
   country      String        @db.VarChar(100)
-  zipcode      String        @db.VarChar(10)
-  longitude    Decimal       @db.Decimal(10, 8)
-  latitude     Decimal       @db.Decimal(11, 8)
+  zipCode      String        @db.VarChar(10)
+  longitude    Decimal?       @db.Decimal(10, 8)
+  latitude     Decimal?       @db.Decimal(11, 8)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   profiles     Profile[]
@@ -88,7 +89,6 @@ model Profile {
   birthdate      DateTime
   phone          String   @db.VarChar(20)
   profilePicture String   @db.VarChar(50)
-  abilities      Json
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   addressId      Int
@@ -119,11 +119,11 @@ model User {
 model Association {
   id                  Int                  @id @default(autoincrement())
   name                String               @db.VarChar(100)
-  fondationDate       DateTime
+  foundingDate        DateTime
   email               String               @db.VarChar(255)
   phone               String               @db.VarChar(20)
   description         String               @db.Text()
-  isActive            AssociationStatus    @default(ACTIVE)
+  status              AssociationStatus    @default(ACTIVE)
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
   availabilities      Availability[]
@@ -142,14 +142,12 @@ model Availability {
   association   Association @relation(fields: [associationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId        Int
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
   UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
 model Notification {
   id                   Int                   @id @default(autoincrement())
   name                 String                @db.VarChar(40)
-  date                 DateTime
   description          String                @db.VarChar(255)
   type                 Priority
   createdAt            DateTime              @default(now())
@@ -183,7 +181,6 @@ model Event {
   type              Type              @relation(fields: [typeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   eventHasAbilities EventHasAbility[]
   userHasEvents     UserHasEvent[]
-
   UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
@@ -195,14 +192,12 @@ model Ability {
   eventHasAbilities EventHasAbility[]
   presets           PresetHasAbility[]
   users             UserHasAbility[]
-
   UserHasEventAndAbility UserHasEventAndAbility[]
 }
 
 model Preset {
   id        Int                @id @default(autoincrement())
   name      String             @db.VarChar(50)
-  ability   Json
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
   typeId    Int
@@ -215,7 +210,7 @@ model UserHasNotification {
   notifications  Notification @relation(fields: [notificationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   userId         Int
   users          User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  status         Boolean
+  isRead         Boolean
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -232,8 +227,6 @@ model UserHasEventAndAbility {
   availabilityId Int
   availability   Availability @relation(fields: [availabilityId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   score          Score        @default(ZERO)
-  startDate      DateTime
-  endDate        DateTime
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
@@ -287,15 +280,14 @@ model UserHasAssociation {
 }
 
 model Token {
-  id             Int       @id @default(autoincrement())
-  expirationDate DateTime
-  token          String    @db.VarChar(255)
-  refreshToken   String    @db.VarChar(255)
+  token          String    @db.VarChar(255) @unique
   type           TokenType
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   userId         Int
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  
+  @@id([type, userId])
 }
 
 model UserHasEvent {
