@@ -8,7 +8,7 @@ export interface RequestWithPayload extends Request {
 }
 
 export interface Payload {
-  id: number
+  sub: number
   roleId: number
 }
 

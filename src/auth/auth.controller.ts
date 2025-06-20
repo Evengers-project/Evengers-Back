@@ -1,85 +1,107 @@
-import { Body, Controller, HttpException, HttpStatus, Post, Req, UseGuards } from "@nestjs/common"
-import { UserService } from "src/user/user.service"
+import { Controller, Post, Body, Req, UnauthorizedException, UseGuards, ConflictException, BadRequestException } from "@nestjs/common"
 import { AuthService } from "./auth.service"
-import { UserCreateDto } from "../user/dto/user_create.dto"
+import { UserService } from "src/user/user.service"
+import { LoginDto, RegisterDto } from "./dto/authDto"
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
 import { TokenType } from "@prisma/client"
-import { LoginDto } from "./dto/login.dto"
-import { RefreshAuthGuard } from "./refresh.guard"
 import { Payload, RequestWithPayloadAndRefresh } from "./types"
-import { Public } from "src/utils/decorators/auth/public.decorator"
+import { RefreshAuthGuard } from "./auth.guard"
 import { Algorithm } from "jsonwebtoken"
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly userService: UserService,
     private readonly authService: AuthService,
-    private readonly jwtService: JwtService,
+    private readonly userService: UserService,
+    private jwtService: JwtService,
   ) {}
-  @Public()
-  @Post("login")
-  async login(@Body() body: UserCreateDto): Promise<{ access_token: string; refresh_token: string }> {
-    //vérifier si l'utilisateur n'est pas déjà inscrit
-    const foundUser = await this.userService.findByEmail(body.email)
-    if (!foundUser) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
-    // comparer le mot de passe
-    const compare = await bcrypt.compare(body.password, foundUser.password)
-    if (!compare) throw new HttpException("credentials don't match", HttpStatus.BAD_REQUEST)
-    //signer le refresh et l'access token
-    const payload: Payload = { id: foundUser.id, roleId: foundUser.roleId }
-    const refresh_token = await this.jwtService.signAsync(payload, {
-      secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
-      algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
-    })
-    await this.authService.createOrUpdateToken(
-      { userId: foundUser.id, type: TokenType.REFRESH },
-      { token: await bcrypt.hash(refresh_token, 10), userId: foundUser.id, type: TokenType.REFRESH },
-    )
-    return {
-      access_token: await this.jwtService.signAsync(payload),
-      refresh_token,
-    }
-  }
-  @Public()
+
   @Post("register")
-  async register(@Body() body: UserCreateDto): Promise<{ user: UserCreateDto; message: string }> {
-    //vérifier si l'utilisateur est déjà inscrit
-    const foundUser = await this.userService.findByEmail(body.email)
-    if (foundUser) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
-    //hasher son mot de passe
+  async register(@Body() body: RegisterDto): Promise<{ message: string }> {
+    // vérif que body.email existe pas déjà
+    const foundUser = await this.userService.getByEmail(body.email)
+    if (foundUser) throw new ConflictException("Email already exists")
+
+    // hash du password
     body.password = await bcrypt.hash(body.password, 10)
-    const userPayload: LoginDto = {
-      ...body,
-      roleId: 1,
-    }
-    //créer l'utilisateur
-    const user = await this.userService.create(userPayload)
-    return { user, message: "Utilisateur inscrit" }
+
+    // insertion du user
+    await this.userService.create(body)
+
+    // TODO envoi du mail de confirmation
+
+    // return du user
+    return { message: "Register successfull" }
   }
 
-  @Post("refresh")
-  @UseGuards(RefreshAuthGuard)
-  async refreshToken(@Req() req: RequestWithPayloadAndRefresh) {
-    const token = await this.authService.getUserById(req.user.id)
-    const compare = await bcrypt.compare(req.refresh_token, token.token)
-    if (!compare) throw new HttpException("Bad refresh", HttpStatus.BAD_REQUEST)
-    const payload: Payload = { id: req.user.id, roleId: req.user.roleId }
+  @Post("login")
+  async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
+    // verification que body.email existe en base
+    const foundUser = await this.userService.getByEmail(body.email)
+    if (!foundUser) throw new BadRequestException("email doesn't exist")
+
+    // verification que body.password = user.password
+    const compare = await bcrypt.compare(body.password, foundUser.password)
+    if (!compare) throw new BadRequestException("Credentials don't match")
+
+    // Création payload
+    const payload: Payload = { sub: foundUser.id, role_id: foundUser.roleId }
+
+    // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
+      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+      algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
     })
+    const access_token: string = await this.jwtService.signAsync(payload)
+
+    // Insertion du refresh_token hashé dans la bdd
     await this.authService.createOrUpdateToken(
-      { userId: req.user.id, type: TokenType.REFRESH },
+      { userId: foundUser.id, type: TokenType.REFRESH },
       {
         token: await bcrypt.hash(refresh_token, 10),
-        userId: req.user.id,
+        userId: foundUser.id,
         type: TokenType.REFRESH,
       },
     )
+
     return {
-      access_token: await this.jwtService.signAsync(payload),
+      access_token,
+      refresh_token,
+    }
+  }
+
+  @UseGuards(RefreshAuthGuard)
+  @Post("refreshToken")
+  async refreshToken(@Req() req: RequestWithPayloadAndRefresh): Promise<{ access_token: string; refresh_token: string }> {
+    const token = await this.authService.getByUserId(req.user.sub)
+
+    //verification que request.refresh est en db
+    const compare = await bcrypt.compare(req.refreshToken, token.token)
+    if (!compare) throw new UnauthorizedException("bad refresh")
+
+    // creation des jwts access et refresh
+    // hash du refresh et stockage lié au user
+    const payload: Payload = { sub: req.user.sub, role_id: req.user.role_id }
+
+    const refresh_token = await this.jwtService.signAsync(payload, {
+      secret: process.env.REFRESH_SECRET_KEY,
+      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+    })
+    const access_token = await this.jwtService.signAsync(payload, { algorithm: process.env.JWT_REFRESH_ALGO as Algorithm })
+
+    // hash du refresh et stockage lié à l'user
+    await this.authService.createOrUpdateToken(
+      { userId: req.user.sub, type: TokenType.REFRESH },
+      {
+        token: await bcrypt.hash(refresh_token, 10),
+        userId: req.user.sub,
+        type: TokenType.REFRESH,
+      },
+    )
+    // return des deux jwts
+    return {
+      access_token,
       refresh_token,
     }
   }

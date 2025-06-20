@@ -6,22 +6,30 @@ import { PrismaService } from "prisma/prisma.service"
 export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getUserById(userId: number): Promise<Token> {
-    return this.prisma.token.findFirstOrThrow({ where: { userId } })
-  }
-
   async createOrUpdateToken(
-    type_userId: { type: TokenType; userId: number },
-    data: { token: string; type: TokenType; userId: number },
+    type_userId: { userId: number; type: TokenType },
+    data: {
+      token: string
+      userId: number
+      type: TokenType
+    },
   ): Promise<void> {
     const { userId, ...new_data } = data
     await this.prisma.token.upsert({
-      where: { type_userId },
+      where: {
+        type_userId,
+      },
       create: {
         user: { connect: { id: userId } },
         ...new_data,
       },
-      update: { token: data.token },
+      update: {
+        token: data.token,
+      },
     })
+  }
+
+  async getByUserId(userId: number): Promise<Token> {
+    return this.prisma.token.findFirstOrThrow({ where: { userId } })
   }
 }
