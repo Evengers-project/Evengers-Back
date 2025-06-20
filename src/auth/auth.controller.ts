@@ -20,7 +20,7 @@ export class AuthController {
   async register(@Body() body: RegisterDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
     const foundUser = await this.userService.getByEmail(body.email)
-    if (foundUser) throw new ConflictException('Email already exists')
+    if (foundUser) throw new ConflictException("Email already exists")
 
     // hash du password
     body.password = await bcrypt.hash(body.password, 10)
@@ -50,9 +50,9 @@ export class AuthController {
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: "1h",
+      expiresIn: process.env.REFRESH_EXPIRE_TIME,
     })
-    const access_token: string = await this.jwtService.signAsync(payload, { expiresIn: "15m" })
+    const access_token: string = await this.jwtService.signAsync(payload)
 
     // Insertion du refresh_token hashé dans la bdd
     await this.authService.createOrUpdateToken(
@@ -80,14 +80,15 @@ export class AuthController {
     if (!compare) throw new UnauthorizedException("bad refresh")
 
     // creation des jwts access et refresh
-    // hash du refresh et stockage lié à l'user
-    // return
+    // hash du refresh et stockage lié au user
     const payload: Payload = { sub: req.user.sub, role_id: req.user.role_id }
 
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: "1h",
+      expiresIn: process.env.REFRESH_EXPIRE_TIME,
     })
+    const access_token = await this.jwtService.signAsync(payload)
+
     // hash du refresh et stockage lié à l'user
     await this.authService.createOrUpdateToken(
       { userId: req.user.sub, type: TokenType.REFRESH },
@@ -99,10 +100,7 @@ export class AuthController {
     )
     // return des deux jwts
     return {
-      //creation et retour du jwt  // on précise l'algorithme à utiliser
-      access_token: await this.jwtService.signAsync(payload, {
-        algorithm: "HS256",
-      }),
+      access_token,
       refresh_token,
     }
   }

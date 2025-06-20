@@ -1,18 +1,23 @@
-import { Module } from '@nestjs/common';
-import { AuthController } from './auth.controller';
-import { UserModule } from 'src/user/user.module';
-import { JwtModule } from '@nestjs/jwt';
-import { AuthService } from './auth.service';
+import { Module } from "@nestjs/common"
+import { AuthController } from "./auth.controller"
+import { UserModule } from "src/user/user.module"
+import { JwtModule } from "@nestjs/jwt"
+import { AuthService } from "./auth.service"
+import { Algorithm } from "jsonwebtoken"
 
 @Module({
-  imports: [UserModule,
+  imports: [
+    UserModule,
     JwtModule.register({
       global: true,
       secret: process.env.SECRET_KEY,
-      signOptions: { expiresIn: '15m' },
+      signOptions: {
+        expiresIn: process.env.ACCESS_EXPIRE_TIME,
+        algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
+      },
     }),
   ],
   controllers: [AuthController],
-  providers:[AuthService]
+  providers: [AuthService],
 })
 export class AuthModule {}
