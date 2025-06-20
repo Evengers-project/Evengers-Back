@@ -13,6 +13,11 @@ async function bootstrap() {
     }),
   )
   app.useGlobalFilters(new HttpExceptionFilter(), new PrismaExceptionFilter())
+  app.enableCors({
+    origin: ["http://localhost:5173"],
+    methods: ["GET", "PUT", "POST", "PATCH", "DELETE"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  })
   await app.listen(process.env.PORT ?? 3000)
 }
 // eslint-disable-next-line @typescript-eslint/no-floating-promises

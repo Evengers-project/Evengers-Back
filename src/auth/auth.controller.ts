@@ -79,7 +79,7 @@ export class AuthController {
       },
     )
     return {
-      access_token: await this.jwtService.signAsync(payload, { algorithm: "HS256" }),
+      access_token: await this.jwtService.signAsync(payload),
       refresh_token,
     }
   }
