@@ -1,7 +1,7 @@
 import { Request } from "express"
 
 export interface RequestWithPayloadAndRefresh extends RequestWithPayload {
-  refresh_token: string
+  refreshToken: string
 }
 export interface RequestWithPayload extends Request {
   user: Payload
@@ -13,7 +13,7 @@ export interface Payload {
 }
 
 export interface JwtPayload {
-  id: number
+  sub: number
   email: string
   roleId: number
   iat?: number

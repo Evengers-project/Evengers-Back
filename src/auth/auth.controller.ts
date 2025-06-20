@@ -6,8 +6,9 @@ import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
 import { TokenType } from "@prisma/client"
 import { Payload, RequestWithPayloadAndRefresh } from "./types"
-import { RefreshAuthGuard } from "./auth.guard"
 import { Algorithm } from "jsonwebtoken"
+import { RefreshAuthGuard } from "./refresh.guard"
+import { Public } from "src/utils/decorators/auth/public.decorator"
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -15,7 +16,7 @@ export class AuthController {
     private readonly userService: UserService,
     private jwtService: JwtService,
   ) {}
-
+  @Public()
   @Post("register")
   async register(@Body() body: RegisterDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
@@ -33,7 +34,7 @@ export class AuthController {
     // return du user
     return { message: "Register successfull" }
   }
-
+  @Public()
   @Post("login")
   async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
@@ -45,7 +46,7 @@ export class AuthController {
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.id, role_id: foundUser.roleId }
+    const payload: Payload = { sub: foundUser.id, roleId: foundUser.roleId }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
@@ -70,7 +71,7 @@ export class AuthController {
       refresh_token,
     }
   }
-
+  @Public()
   @UseGuards(RefreshAuthGuard)
   @Post("refreshToken")
   async refreshToken(@Req() req: RequestWithPayloadAndRefresh): Promise<{ access_token: string; refresh_token: string }> {
@@ -82,7 +83,7 @@ export class AuthController {
 
     // creation des jwts access et refresh
     // hash du refresh et stockage lié au user
-    const payload: Payload = { sub: req.user.sub, role_id: req.user.role_id }
+    const payload: Payload = { sub: req.user.sub, roleId: req.user.roleId }
 
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
