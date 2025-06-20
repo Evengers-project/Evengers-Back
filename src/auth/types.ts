@@ -1,14 +1,21 @@
 import { Request } from "express"
 
-export interface Payload {
-  sub: number
-  role_id: number
+export interface RequestWithPayloadAndRefresh extends RequestWithPayload {
+  refreshToken: string
 }
-
 export interface RequestWithPayload extends Request {
   user: Payload
 }
 
-export interface RequestWithPayloadAndRefresh extends RequestWithPayload {
-  refreshToken: string
+export interface Payload {
+  sub: number
+  roleId: number
+}
+
+export interface JwtPayload {
+  sub: number
+  email: string
+  roleId: number
+  iat?: number
+  exp?: number
 }

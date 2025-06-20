@@ -2,8 +2,9 @@ import { Body, Controller, Get, Param, Patch, Post, UseGuards } from "@nestjs/co
 import { RoleService } from "./role.service"
 import { CreateRoleDto } from "./dto/CreateRoleDto"
 import { ResponseInterface } from "src/ResponseInterface"
-import { AdminGuard, AuthGuard } from "src/auth/auth.guard"
+import { AuthGuard } from "src/auth/auth.guard"
 import { UpdateRoleDto } from "./dto/UpdateRoleDto"
+import { AdminGuard } from "src/auth/admin.guard"
 
 @Controller("role")
 export class RoleController {
