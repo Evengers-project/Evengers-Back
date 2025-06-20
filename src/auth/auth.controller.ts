@@ -60,7 +60,7 @@ export class AuthController {
     // creation refresh
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: "1h",
+      expiresIn: process.env.R,
     })
     // hash du refresh et stockage lié à l'user
     await this.authService.createOrUpdateToken(

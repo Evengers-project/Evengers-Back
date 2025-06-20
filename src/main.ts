@@ -14,9 +14,14 @@ async function bootstrap() {
       stopAtFirstError: true, // s'arrête au premier message d'erreur
     }),
   )
-  //app.useGlobalFilters(new HttpExceptionFilter())
+  app.enableCors({
+    origin: ["http://localhost:5173/"],
+    methods: ["GET", "PUT", "POST", "PATCH", "DELETE"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  }),
+    //app.useGlobalFilters(new HttpExceptionFilter())
 
-  await app.listen(process.env.PORT ?? 3000)
+    await app.listen(process.env.PORT ?? 3000)
 
   console.log(`Serveur lancé sur : http://localhost:3000}`)
 }

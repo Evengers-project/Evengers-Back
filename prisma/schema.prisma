@@ -34,6 +34,13 @@ enum Priority {
   LOW
 }
 
+enum NotificationType {
+  VOLUNTEERREQUEST
+  EVENTASSIGNMENT
+  EVENTUPDATE
+  EVENTDELETE
+}
+
 //pour score dans UserHasEventAndAbility
 enum Score {
   ZERO
@@ -60,7 +67,7 @@ enum AssociationRole {
 
 model Role {
   id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(50)
+  name      String   @unique @db.VarChar(50)
   level     Int      @db.SmallInt()
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -149,7 +156,8 @@ model Notification {
   id                   Int                   @id @default(autoincrement())
   name                 String                @db.VarChar(40)
   description          String                @db.VarChar(255)
-  type                 Priority
+  priority             Priority
+  type                 NotificationType
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   userHasNotifications UserHasNotification[]
