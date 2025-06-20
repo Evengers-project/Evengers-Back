@@ -7,6 +7,7 @@ import { TokenType, User } from "@prisma/client"
 import { JwtService } from "@nestjs/jwt"
 import { Payload, RequestWithPayloadAndRefresh, ReturnToken } from "./types"
 import { RefreshAuthGuard } from "./refresh.guard"
+import { Public } from "src/utils/decorator/auth/public.decorator"
 
 @Controller("auth")
 export class AuthController {
@@ -16,6 +17,7 @@ export class AuthController {
     private jwtService: JwtService,
   ) {}
 
+  @Public()
   @Post("register")
   async register(@Body() body: RegisterDto): Promise<{ user: User; message: string }> {
     //Vérif si utilisateur déjà existant
@@ -31,6 +33,7 @@ export class AuthController {
     return { user, message: "registered" }
   }
 
+  @Public()
   @Post("login")
   async login(@Body() body: LoginDto): Promise<ReturnToken> {
     //Vérif si utilisateur déjà existant

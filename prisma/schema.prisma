@@ -67,7 +67,7 @@ enum AssociationRole {
 
 model Role {
   id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(50)
+  name      String   @unique @db.VarChar(50)
   level     Int      @db.SmallInt()
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
