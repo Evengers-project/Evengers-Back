@@ -3,7 +3,7 @@ import { PrismaModule } from "prisma/prisma.module"
 import { AuthModule } from "./auth/auth.module"
 import { UserModule } from "./user/user.module"
 import { RoleModule } from "./role/role.module"
-import { AuthGuard } from "./auth/auth.guard"
+import { AuthGuard } from "./auth/guard/auth.guard"
 import { APP_GUARD } from "@nestjs/core"
 
 @Module({

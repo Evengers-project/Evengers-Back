@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { Request } from "express"
-import { JwtPayload, RequestWithPayloadAndRefresh } from "./types"
+import { JwtPayload, RequestWithPayloadAndRefresh } from "../types"
 @Injectable()
 export class RefreshAuthGuard implements CanActivate {
   constructor(private jwtService: JwtService) {}

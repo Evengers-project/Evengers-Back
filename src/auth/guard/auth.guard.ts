@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { Request } from "express"
-import { JwtPayload, RequestWithPayload } from "./types"
+import { JwtPayload, RequestWithPayload } from "../types"
 import { Reflector } from "@nestjs/core"
 import { IS_PUBLIC_KEY } from "src/utils/decorators/auth/public.decorator"
 
