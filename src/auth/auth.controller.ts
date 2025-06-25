@@ -7,7 +7,7 @@ import { JwtService } from "@nestjs/jwt"
 import { TokenType, User } from "@prisma/client"
 import { Payload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
-import { RefreshAuthGuard } from "./refresh.guard"
+import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 @Controller("auth")
 export class AuthController {
@@ -21,11 +21,8 @@ export class AuthController {
   @Post("register")
   async register(@Body() body: RegisterDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
-    const foundUser = await this.userService.getByEmail(body.email)
-    if (foundUser) throw new ConflictException("Email already exists")
-
-    // hash du password
-    body.password = await bcrypt.hash(body.password, 10)
+    const { data: foundUser } = await this.userService.getByEmail(body.email)
+    if (foundUser.success) throw new ConflictException("Email already exists")
 
     // insertion du user
     await this.userService.create(body)
@@ -39,9 +36,8 @@ export class AuthController {
   @Post("login")
   async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
-    const foundUser = await this.userService.getByEmail(body.email)
-    if (!foundUser) throw new BadRequestException("email doesn't exist")
-    //const { password, ...user } = foundUser
+    const { data: foundUser } = await this.userService.getByEmail(body.email)
+    if (!foundUser.success) throw new BadRequestException("email doesn't exist")
 
     // verification que body.password = user.password
     const compare = await bcrypt.compare(body.password, foundUser.password)
@@ -77,7 +73,7 @@ export class AuthController {
   @UseGuards(RefreshAuthGuard)
   @Post("refreshToken")
   async refreshToken(@Req() req: RequestWithPayloadAndRefresh): Promise<{ access_token: string; refresh_token: string }> {
-    const token = await this.authService.getByUserId(req.user.sub)
+    const { data: token } = await this.authService.getByUserId(req.user.sub)
 
     //verification que request.refresh est en db
     const compare = await bcrypt.compare(req.refreshToken, token.token)
