@@ -8,7 +8,8 @@ import { IS_PUBLIC_KEY } from "src/utils/decorators/auth/public.decorator"
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
-    private jwtService: JwtService,
+    //injection de dépendance
+    private jwtService: JwtService, // const jwtService = new JwtService
     private reflector: Reflector,
   ) {}
 

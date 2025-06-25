@@ -18,7 +18,7 @@ export class RefreshAuthGuard implements CanActivate {
         secret: process.env.REFRESH_SECRET_KEY,
       })
       request.user = payload
-      request.refresh_token = token
+      request.refreshToken = token
     } catch (error) {
       console.log("error", error)
 

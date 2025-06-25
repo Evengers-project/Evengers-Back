@@ -21,6 +21,7 @@ export class UserService {
   }
 
   async getByEmail(email: string): Promise<User | null> {
+    //this.prisma.user.findUnique({ where: { email }, omit: { password: false } })
     return this.prisma.user.findUnique({ where: { email } })
   }
 }

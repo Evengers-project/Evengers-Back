@@ -4,7 +4,7 @@ import { UserService } from "src/user/user.service"
 import { LoginDto, RegisterDto } from "./dto/authDto"
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
-import { TokenType } from "@prisma/client"
+import { TokenType, User } from "@prisma/client"
 import { Payload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
 import { RefreshAuthGuard } from "./refresh.guard"
@@ -16,6 +16,7 @@ export class AuthController {
     private readonly userService: UserService,
     private jwtService: JwtService,
   ) {}
+
   @Public()
   @Post("register")
   async register(@Body() body: RegisterDto): Promise<{ message: string }> {
@@ -40,6 +41,7 @@ export class AuthController {
     // verification que body.email existe en base
     const foundUser = await this.userService.getByEmail(body.email)
     if (!foundUser) throw new BadRequestException("email doesn't exist")
+    //const { password, ...user } = foundUser
 
     // verification que body.password = user.password
     const compare = await bcrypt.compare(body.password, foundUser.password)
