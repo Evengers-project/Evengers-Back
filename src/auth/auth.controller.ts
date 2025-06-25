@@ -1,7 +1,7 @@
 import { Controller, Post, Body, Req, UnauthorizedException, UseGuards, ConflictException, BadRequestException } from "@nestjs/common"
 import { AuthService } from "./auth.service"
 import { UserService } from "src/user/user.service"
-import { LoginDto, RegisterDto } from "./dto/authDto"
+import { LoginDto } from "./dto/LoginDto"
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
 import { TokenType, User } from "@prisma/client"
@@ -9,6 +9,7 @@ import { Payload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
 import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
+import { CreateUserDto } from "src/user/dto/CreateUserDto"
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -19,7 +20,7 @@ export class AuthController {
 
   @Public()
   @Post("register")
-  async register(@Body() body: RegisterDto): Promise<{ message: string }> {
+  async register(@Body() body: CreateUserDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
     const { data: foundUser } = await this.userService.getByEmail(body.email)
     if (foundUser.success) throw new ConflictException("Email already exists")
