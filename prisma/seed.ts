@@ -4,7 +4,7 @@ const prisma = new PrismaClient()
 
 async function seedRoles() {
   await prisma.role.upsert({
-    where: { name: "VISITOR" }, // Cherche un enregistrement existant
+    where: { id: 1 }, // Cherche un enregistrement existant
     update: {}, // Si trouvé, le met à jour
     create: {
       name: "VISITOR",
@@ -12,7 +12,7 @@ async function seedRoles() {
     }, // Si non trouvé, le crée
   })
   await prisma.role.upsert({
-    where: { name: "VOLUNTEER" },
+    where: { id: 2 },
     update: {},
     create: {
       name: "VOLUNTEER",
@@ -20,7 +20,7 @@ async function seedRoles() {
     },
   })
   await prisma.role.upsert({
-    where: { name: "ORGANIZER" },
+    where: { id: 3 },
     update: {},
     create: {
       name: "ORGANIZER",
@@ -28,7 +28,7 @@ async function seedRoles() {
     },
   })
   await prisma.role.upsert({
-    where: { name: "ADMIN" },
+    where: { id: 4 },
     update: {},
     create: {
       name: "ADMIN",
