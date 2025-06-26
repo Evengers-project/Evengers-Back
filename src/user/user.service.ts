@@ -29,7 +29,7 @@ export class UserService {
 
   async getByEmail(email: string): Promise<ResponseObject> {
     try {
-      const user = await this.prisma.user.findUnique({ where: { email } })
+      const user = await this.prisma.user.findUniqueOrThrow({ where: { email } })
       return { success: true, data: user }
     } catch (error) {
       return { success: false, message: error.message }

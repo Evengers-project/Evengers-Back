@@ -1,7 +1,7 @@
 import { IsNotEmpty, IsNumber } from "class-validator"
-import { UserCreateDto } from "src/user/dto/user_create.dto"
+import { CreateUserDto } from "src/user/dto/CreateUserDto"
 
-export class LoginDto extends UserCreateDto {
+export class LoginDto extends CreateUserDto {
   @IsNotEmpty()
   @IsNumber()
   roleId: number
