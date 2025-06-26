@@ -44,7 +44,7 @@ export class ProfileController {
     }
   }
 
-  @CheckOwnership("findOne", ProfileService)
+  @CheckOwnership("findByUserId", ProfileService)
   @Patch(":id")
   async update(@Param("id") userId: string, @Body() body: UpdateProfileDto ): Promise<void> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")

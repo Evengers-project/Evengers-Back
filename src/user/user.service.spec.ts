@@ -1,7 +1,7 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { UserStatus } from "@prisma/client"
 import { PrismaService } from "../../prisma/prisma.service"
-import { CreateUserDto } from "./dto/CreateUserDto"
+import { CreateUserDto } from "./dto/UserDto"
 import { UserService } from "./user.service"
 
 const prismaMock = {

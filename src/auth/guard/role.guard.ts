@@ -16,6 +16,17 @@ export class RoleGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest()
     //Récupération du header
+    
+    //on récupère la méthode voulu pour la récupération des donné lié à l'utilisateur
+    const handler = context.getHandler()
+    const noCheck = this.reflector.get<boolean>(NO_CHECK_OWNERSHIP_KEY, handler)
+    const ownershipMeta = this.reflector.get<{ methodName: string; service: any }>(CHECK_OWNERSHIP_META, handler)
+    const methodName = ownershipMeta?.methodName
+    const serviceToken = ownershipMeta?.service
+    const requiredLevel = this.reflector.get<number>(ROLE_LEVEL_KEY, handler)
+    const isPublic = this.reflector.get<number>(IS_PUBLIC_KEY, handler)
+    if (noCheck || isPublic) return true
+
     const authHeader = req.headers.authorization
 
     if (!authHeader) {
@@ -29,15 +40,6 @@ export class RoleGuard implements CanActivate {
     if (!decoded || typeof decoded.sub !== "number") {
       throw new HttpException("Invalid token", HttpStatus.BAD_REQUEST)
     }
-    //on récupère la méthode voulu pour la récupération des donné lié à l'utilisateur
-    const handler = context.getHandler()
-    const noCheck = this.reflector.get<boolean>(NO_CHECK_OWNERSHIP_KEY, handler)
-    const ownershipMeta = this.reflector.get<{ methodName: string; service: any }>(CHECK_OWNERSHIP_META, handler)
-    const methodName = ownershipMeta?.methodName
-    const serviceToken = ownershipMeta?.service
-    const requiredLevel = this.reflector.get<number>(ROLE_LEVEL_KEY, handler)
-    const isPublic = this.reflector.get<number>(IS_PUBLIC_KEY, handler)
-    if (noCheck || isPublic) return true
     // si le level est inférieur on le rejette
     if (requiredLevel !== undefined && decoded.level < requiredLevel) {
       throw new HttpException("Unauthorized - insufficient role level", HttpStatus.UNAUTHORIZED)
