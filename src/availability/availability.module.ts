@@ -1,0 +1,10 @@
+import { Module } from "@nestjs/common"
+import { AvailabilityService } from "./availability.service"
+import { AvailabilityController } from "./availability.controller"
+import { UserService } from "src/user/user.service"
+
+@Module({
+  controllers: [AvailabilityController],
+  providers: [AvailabilityService, UserService],
+})
+export class AvailabilityModule {}
