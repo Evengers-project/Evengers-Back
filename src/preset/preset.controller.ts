@@ -31,12 +31,10 @@ export class PresetController {
     // 3) Création
     const result = await this.presetService.create(dto)
     if (!result.success) {
-      const errMsg: string = result.message ?? "Erreur lors de la création du preset"
-
-      if (errMsg.includes("Unique constraint failed")) {
+      if (result.message === "PRESET_NAME_UNIQUE") {
         throw new ConflictException("Un preset avec ce nom existe déjà")
       }
-      throw new BadRequestException(errMsg)
+      throw new BadRequestException(result.message)
     }
   }
 

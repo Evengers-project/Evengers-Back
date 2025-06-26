@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
+import { Prisma } from "@prisma/client"
 
 @Injectable()
 export class PresetService {
@@ -27,6 +28,10 @@ export class PresetService {
       })
       return { success: true, data: preset }
     } catch (error) {
+      // Gestion de la contrainte unique sur name
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        return { success: false, message: "PRESET_NAME_UNIQUE" }
+      }
       return { success: false, message: error.message }
     }
   }
