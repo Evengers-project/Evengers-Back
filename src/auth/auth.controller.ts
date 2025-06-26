@@ -33,6 +33,7 @@ export class AuthController {
     // return du user
     return { message: "Register successfull" }
   }
+
   @Public()
   @Post("login")
   async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
@@ -69,6 +70,7 @@ export class AuthController {
       refresh_token,
     }
   }
+
   @Public()
   @UseGuards(RefreshAuthGuard)
   @Post("refreshToken")
