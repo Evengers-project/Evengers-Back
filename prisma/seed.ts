@@ -166,6 +166,23 @@ async function seedAddress() {
   })
 }
 
+async function seedAbility() {
+  await prisma.ability.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      name: "Barman",
+    },
+  })
+  await prisma.ability.upsert({
+    where: { id: 2 },
+    update: {},
+    create: {
+      name: "Arbitre",
+    },
+  })
+}
+
 async function seedTypes() {
   await prisma.type.upsert({
     where: { id: 1 },

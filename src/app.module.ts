@@ -11,9 +11,23 @@ import { EventModule } from "./event/event.module"
 import { UserhasabilityModule } from "./userhasability/userhasability.module"
 import { AvailabilityModule } from "./availability/availability.module"
 import { RoleGuard } from "./auth/guard/role.guard"
+import { TypeModule } from "./type/type.module"
+import { AbilityModule } from "./ability/ability.module"
 
 @Module({
-  imports: [PrismaModule, AuthModule, UserModule, RoleModule, ProfileModule, AddressModule, EventModule, UserhasabilityModule, AvailabilityModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    UserModule,
+    RoleModule,
+    ProfileModule,
+    AddressModule,
+    EventModule,
+    UserhasabilityModule,
+    AvailabilityModule,
+    TypeModule,
+    AbilityModule,
+  ],
   controllers: [],
   providers: [
     {
