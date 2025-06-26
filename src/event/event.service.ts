@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
-import { connect } from "http2"
 
 @Injectable()
 export class EventService {
