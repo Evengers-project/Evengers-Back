@@ -1,4 +1,7 @@
 import { PrismaClient } from "@prisma/client"
+import * as bcrypt from "bcrypt"
+import { seedAbilities } from "./seed/seedAbilities"
+import { seedUserHasAbility } from "./seed/seedUserHasAbility"
 
 const prisma = new PrismaClient()
 
@@ -59,7 +62,7 @@ async function seedUsers() {
     update: {},
     create: {
       email: "visiteur@gmail.com",
-      password: "AZERTY123",
+      password: await bcrypt.hash("AZERTY123", 10),
       roleId: 1,
       status: "PENDING",
     },
@@ -69,7 +72,7 @@ async function seedUsers() {
     update: {},
     create: {
       email: "benevole@gmail.com",
-      password: "AZERTY123",
+      password: await bcrypt.hash("AZERTY123", 10),
       roleId: 2,
       status: "VALIDATED",
     },
@@ -79,7 +82,7 @@ async function seedUsers() {
     update: {},
     create: {
       email: "organisateur@gmail.com",
-      password: "AZERTY123",
+      password: await bcrypt.hash("AZERTY123", 10),
       roleId: 3,
       status: "VALIDATED",
     },
@@ -89,7 +92,7 @@ async function seedUsers() {
     update: {},
     create: {
       email: "admin@gmail.com",
-      password: "AZERTY123",
+      password: await bcrypt.hash("AZERTY123", 10),
       roleId: 4,
       status: "VALIDATED",
     },
@@ -234,6 +237,8 @@ async function main() {
   await seedProfiles()
   await seedTypes()
   await seedEvents()
+  await seedAbilities()
+  await seedUserHasAbility()
 
   // les autres fonctions d'insert dans la BDD
 }

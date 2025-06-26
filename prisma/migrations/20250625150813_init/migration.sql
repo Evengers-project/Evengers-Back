@@ -32,7 +32,7 @@ CREATE TABLE `Profile` (
     `lastname` VARCHAR(100) NOT NULL,
     `birthdate` DATETIME(3) NOT NULL,
     `phone` VARCHAR(20) NOT NULL,
-    `profilePicture` VARCHAR(50) NOT NULL,
+    `profilePicture` VARCHAR(50) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `addressId` INTEGER NOT NULL,
