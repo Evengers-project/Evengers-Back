@@ -9,6 +9,7 @@ import { Payload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
 import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
+
 @Controller("auth")
 export class AuthController {
   constructor(
