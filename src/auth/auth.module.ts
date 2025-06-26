@@ -11,7 +11,7 @@ import { Algorithm } from "jsonwebtoken"
       global: true,
       secret: process.env.SECRET_KEY,
       signOptions: {
-        expiresIn: process.env.EXPIRES_TOKEN,
+        expiresIn: process.env.ACCESS_EXPIRE_TIME,
         algorithm: process.env.JWT_ACCESS_ALGO as Algorithm,
       },
     }),

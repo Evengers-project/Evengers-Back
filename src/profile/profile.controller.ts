@@ -1,7 +1,9 @@
-import { BadRequestException, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Ability, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
+import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
+import { UpdateProfileDto } from "./dto/UpdateProfileDto"
 
 @Controller("profile")
 export class ProfileController {
@@ -42,11 +44,12 @@ export class ProfileController {
     }
   }
 
-  // @Patch(":id")
-  // async update(@Param("id") id: string): Promise<{ message: string }> {
-  //   if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
-  //   const profile = await this.profileService.findByUserId(Number(id))
-  //   if (!profile.success) throw new NotFoundException(`User with id ${id} doesn't exist`)
-  //   return { message: profile.message }
-  // }
+  @CheckOwnership("findByUserId", ProfileService)
+  @Patch(":id")
+  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto ): Promise<void> {
+    if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
+    const profile = await this.profileService.findByUserId(Number(userId))
+    if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)
+    await this.profileService.updateByUserId(Number(userId), body)
+  }
 }

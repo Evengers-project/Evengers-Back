@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "../../prisma/prisma.service"
-import { CreateUserDto } from "./dto/CreateUserDto"
-import { User } from "@prisma/client"
+import { UserDto } from "./dto/UserDto"
 import * as bcrypt from "bcrypt"
 import { ResponseObject } from "./types"
 
@@ -9,7 +8,7 @@ import { ResponseObject } from "./types"
 export class UserService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserDto): Promise<ResponseObject> {
+  async create(data: UserDto): Promise<ResponseObject> {
     try {
       await this.prisma.user.create({
         data: {

@@ -1,6 +1,6 @@
 import { IsEmail, IsNotEmpty, IsString, MaxLength, MinLength } from "class-validator"
 
-export class CreateUserDto {
+export class UserDto {
   @IsEmail({}, { message: "L'email doit être valide" })
   @IsNotEmpty({ message: "L'email est obligatoire" })
   email: string
