@@ -10,15 +10,14 @@ export class UserhasassociationService {
     try {
       const associations = await this.prisma.userHasAssociation.findMany({
         where: { userId },
-        include: { association: true },
-        // select: {
-        //   association: {
-        //     select: {
-        //       id: true,
-        //       name: true,
-        //     },
-        //   },
-        // },
+        select: {
+          association: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
       })
       return { success: true, data: associations }
     } catch (error) {

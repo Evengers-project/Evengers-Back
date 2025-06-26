@@ -5,6 +5,7 @@ import { UserhasabilityService } from "src/userhasability/userhasability.service
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
 import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
 @Controller("profile")
 export class ProfileController {
@@ -29,6 +30,7 @@ export class ProfileController {
   //   return profile.data
   // }
 
+  @RoleLevel(21)
   @Get(":id")
   async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[], associations: Partial<Association>[] }> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
