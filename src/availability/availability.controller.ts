@@ -2,16 +2,12 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } 
 import { AvailabilityService } from "./availability.service"
 import { CreateAvailabilityDto, CreateAvailabilityDtoPayload } from "./dto/create-availability.dto"
 import { UpdateAvailabilityDto } from "./dto/update-availability.dto"
-import { UserService } from "src/user/user.service"
 import { RequestWithPayload } from "src/auth/types"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 @Controller("availability")
 export class AvailabilityController {
-  constructor(
-    private readonly availabilityService: AvailabilityService,
-    private readonly userService: UserService,
-  ) {}
+  constructor(private readonly availabilityService: AvailabilityService) {}
 
   @Post()
   @RoleLevel(20)
