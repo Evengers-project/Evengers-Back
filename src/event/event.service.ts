@@ -26,17 +26,17 @@ export class EventService {
     }
   }
 
-  async create(data: CreateEventDto) {
+  async create(data: CreateEventDto): Promise<ResponseObject> {
     try {
       const { typeId, addressId, ...new_data } = data
-      this.prisma.event.create({
+      await this.prisma.event.create({
         data: {
+          ...new_data,
           address: { connect: { id: addressId } },
           type: { connect: { id: typeId } },
-          ...new_data,
         },
       })
-      return { success: true, data }
+      return { success: true }
     } catch (error) {
       return { success: false, message: error.message }
     }

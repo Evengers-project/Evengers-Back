@@ -1,7 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Post } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
-import { TypeService } from "src/type/type.service"
 
 @Controller("event")
 export class EventController {
@@ -18,7 +17,7 @@ export class EventController {
 
   //POST
   @Post("create")
-  async create(@Body() body: CreateEventDto) {
+  async create(@Body() body: CreateEventDto): Promise<void> {
     //Vérif qu'un évènement avec le meme nom n'existe pas déjà
     const foundEvent = await this.eventService.findByName(body.name)
     if (foundEvent.success) throw new ConflictException(`Event ${body.name} already exist`)
