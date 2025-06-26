@@ -6,7 +6,6 @@ import { AbilityService } from "src/ability/ability.service"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 
 @Controller("admin/preset")
-//@UseGuards(AdminGuard)
 export class PresetController {
   constructor(
     private readonly presetService: PresetService,
