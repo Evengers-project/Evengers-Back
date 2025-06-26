@@ -1,7 +1,7 @@
 import { Controller, Post, Body, Req, UnauthorizedException, UseGuards, ConflictException, BadRequestException } from "@nestjs/common"
 import { AuthService } from "./auth.service"
 import { UserService } from "src/user/user.service"
-import { LoginDto, RegisterDto } from "./dto/authDto"
+import { LoginDto } from "./dto/LoginDto"
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
 import { TokenType, User } from "@prisma/client"
@@ -9,7 +9,7 @@ import { Payload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
 import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
-
+import { CreateUserDto } from "src/user/dto/CreateUserDto"
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -20,7 +20,7 @@ export class AuthController {
 
   @Public()
   @Post("register")
-  async register(@Body() body: RegisterDto): Promise<{ message: string }> {
+  async register(@Body() body: CreateUserDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
     const foundUser = await this.userService.getByEmail(body.email)
     if (foundUser.success) throw new ConflictException("Email already exists")
@@ -33,24 +33,24 @@ export class AuthController {
     // return du user
     return { message: "Register successfull" }
   }
+
   @Public()
   @Post("login")
   async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
     const foundUser = await this.userService.getByEmail(body.email)
     if (!foundUser.success) throw new BadRequestException("email doesn't exist")
-
     // verification que body.password = user.password
     const compare = await bcrypt.compare(body.password, foundUser.data.password)
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.data.id, roleId: foundUser.data.roleId }
+    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.level }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
       algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
     })
     const access_token: string = await this.jwtService.signAsync(payload)
@@ -70,6 +70,7 @@ export class AuthController {
       refresh_token,
     }
   }
+
   @Public()
   @UseGuards(RefreshAuthGuard)
   @Post("refreshToken")
@@ -82,13 +83,14 @@ export class AuthController {
 
     // creation des jwts access et refresh
     // hash du refresh et stockage lié au user
-    const payload: Payload = { sub: req.user.sub, roleId: req.user.roleId }
+    const payload: Payload = { sub: req.user.sub, level: req.user.level }
 
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
+      algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
     })
-    const access_token = await this.jwtService.signAsync(payload, { algorithm: process.env.JWT_REFRESH_ALGO as Algorithm })
+    const access_token = await this.jwtService.signAsync(payload)
 
     // hash du refresh et stockage lié à l'user
     await this.authService.createOrUpdateToken(

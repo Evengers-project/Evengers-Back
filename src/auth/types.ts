@@ -9,13 +9,13 @@ export interface RequestWithPayload extends Request {
 
 export interface Payload {
   sub: number
-  roleId: number
+  level: number
 }
 
 export interface JwtPayload {
   sub: number
   email: string
-  roleId: number
+  level: number
   iat?: number
   exp?: number
 }
