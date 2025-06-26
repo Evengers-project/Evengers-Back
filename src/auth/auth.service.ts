@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { Token, TokenType } from "@prisma/client"
+import { TokenType } from "@prisma/client"
 import { PrismaService } from "../../prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 
