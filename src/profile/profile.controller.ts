@@ -26,7 +26,7 @@ export class ProfileController {
   // }
 
   @Get(":id")
-  async findByUserId(@Param("id") userId: string): Promise<{Proflie, abilities: Ability[]}> {
+  async findByUserId(@Param("id") userId: string): Promise<{profile: Profile, abilities: Ability[]}> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
 
     const profile = await this.profileService.findByUserId(Number(userId))
