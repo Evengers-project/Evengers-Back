@@ -1,5 +1,4 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Post, UseGuards } from "@nestjs/common"
-import { AdminGuard } from "src/auth/guard/admin.guard"
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
@@ -7,7 +6,6 @@ import { AbilityService } from "src/ability/ability.service"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 
 @Controller("admin/preset")
-//@UseGuards(AdminGuard)
 export class PresetController {
   constructor(
     private readonly presetService: PresetService,
