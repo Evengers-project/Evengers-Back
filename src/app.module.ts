@@ -13,6 +13,8 @@ import { AvailabilityModule } from "./availability/availability.module"
 import { RoleGuard } from "./auth/guard/role.guard"
 import { TypeModule } from "./type/type.module"
 import { AbilityModule } from "./ability/ability.module"
+import { AssociationModule } from './association/association.module';
+import { UserhasassociationModule } from './userhasassociation/userhasassociation.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { AbilityModule } from "./ability/ability.module"
     AvailabilityModule,
     TypeModule,
     AbilityModule,
+    AssociationModule,
+    UserhasassociationModule,
   ],
   controllers: [],
   providers: [

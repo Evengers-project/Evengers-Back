@@ -8,6 +8,7 @@ import { seedAddress } from "./seedAddresses"
 import { seedProfiles } from "./seedProfiles"
 import { seedUsers } from "./seedUsers"
 import { seedEvents } from "./seedEvent"
+import { seedUserHasAssociation } from "./seedUserHasAssociation"
 
 const prisma = new PrismaClient()
 
@@ -43,6 +44,7 @@ async function main() {
   await seedProfiles()
   await seedEvents()
   await seedAssociation()
+  await seedUserHasAssociation()
   await seedUserHasAbility()
 
   // les autres fonctions d'insert dans la BDD

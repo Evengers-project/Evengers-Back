@@ -1,15 +1,17 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Profile } from "@prisma/client"
+import { Ability, Association, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
+import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 
 @Controller("profile")
 export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly userHasAbilityService: UserhasabilityService,
+    private readonly userHasAssociationService: UserhasassociationService,
   ) {}
 
   @Get()
@@ -28,7 +30,7 @@ export class ProfileController {
   // }
 
   @Get(":id")
-  async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[] }> {
+  async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[], associations: Partial<Association>[] }> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
 
     const profile = await this.profileService.findByUserId(Number(userId))
@@ -38,9 +40,12 @@ export class ProfileController {
 
     const abilities = await this.userHasAbilityService.findByUserId(Number(userId))
 
+    const associations = await this.userHasAssociationService.findByUserId(Number(userId))
+
     return {
       ...profile.data,
       abilities: abilities.data,
+      associations: associations.data,
     }
   }
 
