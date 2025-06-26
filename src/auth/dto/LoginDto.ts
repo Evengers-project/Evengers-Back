@@ -1,11 +1,8 @@
-import { IsEmail, IsNotEmpty, IsString } from "class-validator"
+import { IsNotEmpty, IsNumber } from "class-validator"
+import { CreateUserDto } from "src/user/dto/CreateUserDto"
 
-export class LoginDto {
-  @IsEmail()
+export class LoginDto extends CreateUserDto {
   @IsNotEmpty()
-  email: string;
-
-  @IsString()
-  @IsNotEmpty()
-  password: string;
+  @IsNumber()
+  roleId: number
 }
