@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { CreateProfileDto } from "./dto/CreateProfileDto"
 import { ResponseObject } from "src/user/types"
+import { Prisma } from "@prisma/client"
+import { UpdateProfileDto } from "./dto/UpdateProfileDto"
 
 @Injectable()
 export class ProfileService {
@@ -27,13 +29,25 @@ export class ProfileService {
 
   async create(data: CreateProfileDto) {}
 
-  // async update(params: { where: Prisma.ProfileWhereUniqueInput; data: UpdateProfileDto }): Promise<ResponseObject>{
-  //   try {
-  //     const { where, data } = params
-  //     const profile = await this.prisma.profile.update({ where, data })
-  //     return { success: true, message: "Profile updated succesfully" }
-  //   } catch (error) {
-  //     return { success: false, message: error.message }
-  //   }
-  // }
+  async update(params: { where: Prisma.ProfileWhereUniqueInput; data: UpdateProfileDto }): Promise<ResponseObject> {
+    try {
+      const { where, data } = params
+      await this.prisma.profile.update({ where, data })
+      return { success: true, message: "Profile updated succesfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async updateByUserId(userId: number, data: UpdateProfileDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.profile.update({
+        where: { userId },
+        data,
+      })
+      return { success: true, message: "Profile updated successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 }
