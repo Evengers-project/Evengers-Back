@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { CreateEventDto } from "./dto.ts/CreateEventDto"
 
 @Injectable()
 export class EventService {
@@ -8,8 +9,33 @@ export class EventService {
 
   async findAll(): Promise<ResponseObject> {
     try {
-      const events = await this.prisma.event.findMany()
+      const events = await this.prisma.event.findMany({ include: { type: true, address: true } })
       return { success: true, data: events }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async findByName(name: string): Promise<ResponseObject> {
+    try {
+      const event = await this.prisma.event.findFirstOrThrow({ where: { name } })
+      return { success: true, data: event }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async create(data: CreateEventDto): Promise<ResponseObject> {
+    try {
+      const { typeId, addressId, ...new_data } = data
+      await this.prisma.event.create({
+        data: {
+          ...new_data,
+          address: { connect: { id: addressId } },
+          type: { connect: { id: typeId } },
+        },
+      })
+      return { success: true }
     } catch (error) {
       return { success: false, message: error.message }
     }
