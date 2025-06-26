@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Profile } from "@prisma/client"
+import { Ability, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 
 @Controller("profile")
@@ -26,7 +26,7 @@ export class ProfileController {
   // }
 
   @Get(":id")
-  async findByUserId(@Param("id") userId: string): Promise<any> {
+  async findByUserId(@Param("id") userId: string): Promise<{Proflie, abilities: Ability[]}> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
 
     const profile = await this.profileService.findByUserId(Number(userId))
