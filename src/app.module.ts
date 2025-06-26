@@ -5,9 +5,10 @@ import { UserModule } from "./user/user.module"
 import { RoleModule } from "./role/role.module"
 import { AuthGuard } from "./auth/guard/auth.guard"
 import { APP_GUARD } from "@nestjs/core"
+import { AvailabilityModule } from './availability/availability.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, UserModule, RoleModule],
+  imports: [PrismaModule, AuthModule, UserModule, RoleModule, AvailabilityModule],
   controllers: [],
   providers: [
     {

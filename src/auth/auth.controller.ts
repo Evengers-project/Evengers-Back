@@ -21,7 +21,7 @@ export class AuthController {
   @Post("register")
   async register(@Body() body: RegisterDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
-    const { data: foundUser } = await this.userService.getByEmail(body.email)
+    const foundUser = await this.userService.getByEmail(body.email)
     if (foundUser.success) throw new ConflictException("Email already exists")
 
     // insertion du user
@@ -36,30 +36,30 @@ export class AuthController {
   @Post("login")
   async login(@Body() body: LoginDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
-    const { data: foundUser } = await this.userService.getByEmail(body.email)
+    const foundUser = await this.userService.getByEmail(body.email)
     if (!foundUser.success) throw new BadRequestException("email doesn't exist")
 
     // verification que body.password = user.password
-    const compare = await bcrypt.compare(body.password, foundUser.password)
+    const compare = await bcrypt.compare(body.password, foundUser.data.password)
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.id, roleId: foundUser.roleId }
+    const payload: Payload = { sub: foundUser.data.id, roleId: foundUser.data.roleId }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
       algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
     })
     const access_token: string = await this.jwtService.signAsync(payload)
 
     // Insertion du refresh_token hashé dans la bdd
     await this.authService.createOrUpdateToken(
-      { userId: foundUser.id, type: TokenType.REFRESH },
+      { userId: foundUser.data.id, type: TokenType.REFRESH },
       {
         token: await bcrypt.hash(refresh_token, 10),
-        userId: foundUser.id,
+        userId: foundUser.data.id,
         type: TokenType.REFRESH,
       },
     )
@@ -85,9 +85,10 @@ export class AuthController {
 
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,
-      expiresIn: process.env.REFRESH_EXPIRE_TIME,
+      expiresIn: process.env.EXPIRES_REFRESH_TOKEN,
+      algorithm: process.env.JWT_REFRESH_ALGO as Algorithm,
     })
-    const access_token = await this.jwtService.signAsync(payload, { algorithm: process.env.JWT_REFRESH_ALGO as Algorithm })
+    const access_token = await this.jwtService.signAsync(payload)
 
     // hash du refresh et stockage lié à l'user
     await this.authService.createOrUpdateToken(
