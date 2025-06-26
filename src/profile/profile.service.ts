@@ -2,14 +2,10 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { CreateProfileDto } from "./dto/CreateProfileDto"
 import { ResponseObject } from "src/user/types"
-import { UpdateProfileDto } from "./dto/UpdateProfileDto"
-import { Prisma } from "@prisma/client"
 
 @Injectable()
 export class ProfileService {
   constructor(private readonly prisma: PrismaService) {}
-
-  // Crud
 
   async findAll(): Promise<ResponseObject> {
     try {

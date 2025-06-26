@@ -1,10 +1,14 @@
 import { BadRequestException, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Profile } from "@prisma/client"
+import { UserhasabilityService } from "src/userhasability/userhasability.service"
 
 @Controller("profile")
 export class ProfileController {
-  constructor(private readonly profileService: ProfileService) {}
+  constructor(
+    private readonly profileService: ProfileService,
+    private readonly userHasAbilityService: UserhasabilityService,
+  ) {}
 
   @Get()
   async findAll(): Promise<Profile[]> {
@@ -13,12 +17,29 @@ export class ProfileController {
     return profiles.data
   }
 
+  // @Get(":id")
+  // async findByUserId(@Param("id") id: string): Promise<Profile> {
+  //   if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
+  //   const profile = await this.profileService.findByUserId(Number(id))
+  //   if (!profile.data) throw new NotFoundException(`User with id ${id} doesn't exist`)
+  //   return profile.data
+  // }
+
   @Get(":id")
-  async findByUserId(@Param("id") id: string): Promise<Profile> {
-    if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
-    const profile = await this.profileService.findByUserId(Number(id))
-    if (!profile.data) throw new NotFoundException(`User with id ${id} doesn't exist`)
-    return profile.data
+  async findByUserId(@Param("id") userId: string): Promise<any> {
+    if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
+
+    const profileResult = await this.profileService.findByUserId(Number(userId))
+    if (!profileResult.data) {
+      throw new NotFoundException(`User with id ${userId} doesn't exist`)
+    }
+
+    const abilitiesResult = await this.userHasAbilityService.findByUserId(Number(userId))
+
+    return {
+      ...profileResult.data,
+      abilities: abilitiesResult.data,
+    }
   }
 
   // @Patch(":id")

@@ -8,9 +8,10 @@ import { APP_GUARD } from "@nestjs/core"
 import { ProfileModule } from "./profile/profile.module"
 import { AddressModule } from "./address/address.module"
 import { EventModule } from "./event/event.module"
+import { UserhasabilityModule } from './userhasability/userhasability.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, UserModule, RoleModule, ProfileModule, AddressModule, EventModule],
+  imports: [PrismaModule, AuthModule, UserModule, RoleModule, ProfileModule, AddressModule, EventModule, UserhasabilityModule],
   controllers: [],
   providers: [
     {

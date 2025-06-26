@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client"
 import * as bcrypt from "bcrypt"
+import { seedAbilities } from "./seed/seedAbilities"
+import { seedUserHasAbility } from "./seed/seedUserHasAbility"
 
 const prisma = new PrismaClient()
 
@@ -235,6 +237,8 @@ async function main() {
   await seedProfiles()
   await seedTypes()
   await seedEvents()
+  await seedAbilities()
+  await seedUserHasAbility()
 
   // les autres fonctions d'insert dans la BDD
 }
