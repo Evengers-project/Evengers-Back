@@ -10,12 +10,14 @@ const prisma = new PrismaClient()
 //   await prisma.role.deleteMany()
 // }
 
-// async function resetAutoIncrement() {
-//   await prisma.$executeRawUnsafe(`ALTER TABLE Profile AUTO_INCREMENT = 1`)
-//   await prisma.$executeRawUnsafe(`ALTER TABLE User AUTO_INCREMENT = 1`)
-//   await prisma.$executeRawUnsafe(`ALTER TABLE Address AUTO_INCREMENT = 1`)
-//   await prisma.$executeRawUnsafe(`ALTER TABLE Role AUTO_INCREMENT = 1`)
-// }
+async function resetAutoIncrement() {
+  await prisma.$executeRawUnsafe(`ALTER TABLE Role AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE User AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Address AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Profile AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Type AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Event AUTO_INCREMENT = 1`)
+}
 
 async function seedRoles() {
   await prisma.role.upsert({
@@ -95,7 +97,7 @@ async function seedUsers() {
   })
 }
 
-async function seedProfile() {
+async function seedProfiles() {
   await prisma.profile.upsert({
     where: { id: 1 },
     update: {},
@@ -172,13 +174,68 @@ async function seedAddress() {
   })
 }
 
+async function seedTypes() {
+  await prisma.type.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      name: "Concert",
+    },
+  })
+
+  await prisma.type.upsert({
+    where: { id: 2 },
+    update: {},
+    create: {
+      name: "Match de foot",
+    },
+  })
+}
+
+async function seedEvents() {
+  await prisma.event.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      name: "Evenement numero uno",
+      startDate: new Date(),
+      endDate: new Date(),
+      description: "Super premier évènement !!",
+      peopleExpected: 400000,
+      eventPicture: "Super image",
+      published: true,
+      addressId: 1,
+      typeId: 1,
+    },
+  })
+
+  await prisma.event.upsert({
+    where: { id: 2 },
+    update: {},
+    create: {
+      name: "Evenement numero dos",
+      startDate: new Date(),
+      endDate: new Date(),
+      description: "Super deuxieme évènement !!",
+      peopleExpected: 20000,
+      eventPicture: "Super image du 2eme event",
+      published: false,
+      addressId: 2,
+      typeId: 2,
+    },
+  })
+}
+
 async function main() {
   //await clearDatabase() // Supprime toutes les données existentes
-  //await resetAutoIncrement() // réinitialise l'auto-incrémentation des id
+  await resetAutoIncrement() // réinitialise l'auto-incrémentation des id
   await seedRoles()
   await seedUsers()
   await seedAddress()
-  await seedProfile()
+  await seedProfiles()
+  await seedTypes()
+  await seedEvents()
+
   // les autres fonctions d'insert dans la BDD
 }
 
