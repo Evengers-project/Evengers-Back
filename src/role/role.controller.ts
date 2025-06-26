@@ -3,14 +3,13 @@ import { RoleService } from "./role.service"
 import { CreateRoleDto } from "./dto/CreateRoleDto"
 import { AuthGuard } from "src/auth/guard/auth.guard"
 import { UpdateRoleDto } from "./dto/UpdateRoleDto"
-import { AdminGuard } from "src/auth/guard/admin.guard"
 import { Role } from "@prisma/client"
 
 @Controller("role")
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AuthGuard)
   @Post("/")
   async create(@Body() body: CreateRoleDto): Promise<{ message: string }> {
     const role = await this.roleService.create(body)
@@ -22,7 +21,7 @@ export class RoleController {
     return { roles: await this.roleService.getAll() }
   }
 
-  @UseGuards(AuthGuard, AdminGuard)
+  @UseGuards(AuthGuard)
   @Patch(":id")
   async update(@Param("id") id: string, @Body() data: UpdateRoleDto): Promise<{ message: string }> {
     const roleUpdated = await this.roleService.update(Number(id), data)
