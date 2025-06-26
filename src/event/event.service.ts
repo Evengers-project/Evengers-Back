@@ -10,7 +10,7 @@ export class EventService {
 
   async findAll(): Promise<ResponseObject> {
     try {
-      const events = await this.prisma.event.findMany()
+      const events = await this.prisma.event.findMany({ include: { type: true, address: true } })
       return { success: true, data: events }
     } catch (error) {
       return { success: false, message: error.message }

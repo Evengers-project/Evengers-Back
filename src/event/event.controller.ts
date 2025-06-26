@@ -1,6 +1,7 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Post } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
+import { TypeService } from "src/type/type.service"
 
 @Controller("event")
 export class EventController {
@@ -9,6 +10,7 @@ export class EventController {
   //GET
   @Get()
   async findAll(): Promise<Event[]> {
+    //Va chercher tous les events
     const events = await this.eventService.findAll()
     if (!events.success) throw new BadRequestException()
     return events.data

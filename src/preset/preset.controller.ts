@@ -1,5 +1,4 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, Post, UseGuards } from "@nestjs/common"
-import { AdminGuard } from "src/auth/guard/admin.guard"
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
