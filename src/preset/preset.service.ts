@@ -1,18 +1,19 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { CreatePresetDto } from "./dto/CreatePresetDto"
 
 @Injectable()
 export class PresetService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: { name: string; typeId: number; abilityIds: number[] }): Promise<ResponseObject> {
+  async create(dto: CreatePresetDto): Promise<ResponseObject> {
     try {
       const preset = await this.prisma.preset.create({
         data: {
-          name: data.name,
-          type: { connect: { id: data.typeId } },
+          name: dto.name,
+          type: { connect: { id: dto.typeId } },
           abilities: {
-            create: data.abilityIds.map((abilityId) => ({
+            create: dto.abilityIds.map((abilityId) => ({
               ability: { connect: { id: abilityId } },
             })),
           },
