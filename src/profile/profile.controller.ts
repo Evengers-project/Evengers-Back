@@ -29,16 +29,16 @@ export class ProfileController {
   async findByUserId(@Param("id") userId: string): Promise<any> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
 
-    const profileResult = await this.profileService.findByUserId(Number(userId))
-    if (!profileResult.data) {
+    const profile = await this.profileService.findByUserId(Number(userId))
+    if (!profile.data) {
       throw new NotFoundException(`User with id ${userId} doesn't exist`)
     }
 
-    const abilitiesResult = await this.userHasAbilityService.findByUserId(Number(userId))
+    const abilities = await this.userHasAbilityService.findByUserId(Number(userId))
 
     return {
-      ...profileResult.data,
-      abilities: abilitiesResult.data,
+      ...profile.data,
+      abilities: abilities.data,
     }
   }
 
