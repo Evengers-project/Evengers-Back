@@ -39,13 +39,12 @@ export class AuthController {
     // verification que body.email existe en base
     const foundUser = await this.userService.getByEmail(body.email)
     if (!foundUser.success) throw new BadRequestException("email doesn't exist")
-
     // verification que body.password = user.password
     const compare = await bcrypt.compare(body.password, foundUser.data.password)
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.data.id, roleId: foundUser.data.roleId }
+    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.level }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
@@ -82,7 +81,7 @@ export class AuthController {
 
     // creation des jwts access et refresh
     // hash du refresh et stockage lié au user
-    const payload: Payload = { sub: req.user.sub, roleId: req.user.roleId }
+    const payload: Payload = { sub: req.user.sub, level: req.user.level }
 
     const refresh_token = await this.jwtService.signAsync(payload, {
       secret: process.env.REFRESH_SECRET_KEY,

@@ -20,8 +20,13 @@ export class AvailabilityService {
     return `This action returns all availability`
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} availability`
+  async findOne(id: number) {
+    try {
+      const availability = await this.prisma.availability.findUniqueOrThrow({ where: { id } })
+      return { success: true, data: availability }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
   }
 
   update(id: number, updateAvailabilityDto: UpdateAvailabilityDto) {

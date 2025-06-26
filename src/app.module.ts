@@ -7,6 +7,7 @@ import { AuthGuard } from "./auth/guard/auth.guard"
 import { APP_GUARD } from "@nestjs/core"
 import { EventModule } from "./event/event.module"
 import { AvailabilityModule } from "./availability/availability.module"
+import { RoleGuard } from "./auth/guard/role.guard"
 
 @Module({
   imports: [PrismaModule, AuthModule, UserModule, RoleModule, EventModule, AvailabilityModule],
@@ -15,6 +16,10 @@ import { AvailabilityModule } from "./availability/availability.module"
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RoleGuard,
     },
   ],
 })
