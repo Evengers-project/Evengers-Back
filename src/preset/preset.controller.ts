@@ -15,7 +15,7 @@ export class PresetController {
 
   @Public()
   @Post()
-  async create(@Body() dto: CreatePresetDto) {
+  async create(@Body() dto: CreatePresetDto): Promise<void> {
     // 1) Vérif que le Type existe
     const { success: typeExists } = await this.typeService.findOne(dto.typeId)
     if (!typeExists) {
@@ -31,14 +31,11 @@ export class PresetController {
     // 3) Création
     const result = await this.presetService.create(dto)
     if (!result.success) {
-      const errMsg: string = result.message ?? "Erreur lors de la création du preset"
-
-      if (/(Unique constraint failed)/.test(errMsg)) {
+      if (result.message === "PRESET_NAME_UNIQUE") {
         throw new ConflictException("Un preset avec ce nom existe déjà")
       }
-      throw new BadRequestException(errMsg)
+      throw new BadRequestException(result.message)
     }
-    return result.data
   }
 
   @Public()
