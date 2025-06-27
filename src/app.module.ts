@@ -14,6 +14,9 @@ import { RoleGuard } from "./auth/guard/role.guard"
 import { TypeModule } from "./type/type.module"
 import { AbilityModule } from "./ability/ability.module"
 import { PresetModule } from "./preset/preset.module"
+import { NotificationController } from './notification/notification.controller';
+import { NotificationModule } from './notification/notification.module';
+import { UserhasnotificationModule } from './userhasnotification/userhasnotification.module';
 
 @Module({
   imports: [
@@ -29,8 +32,10 @@ import { PresetModule } from "./preset/preset.module"
     TypeModule,
     AbilityModule,
     PresetModule,
+    NotificationModule,
+    UserhasnotificationModule,
   ],
-  controllers: [],
+  controllers: [NotificationController],
   providers: [
     {
       provide: APP_GUARD,

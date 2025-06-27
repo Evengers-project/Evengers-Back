@@ -26,7 +26,7 @@ export class UserService {
     //prismaMock.user.create()
   }
 
-  async getById(id: number): Promise<ResponseObject> {
+  async findById(id: number): Promise<ResponseObject> {
     try {
       const user = await this.prisma.user.findUniqueOrThrow({ where: { id } })
       return { success: true, data: user }
@@ -35,7 +35,7 @@ export class UserService {
     }
   }
 
-  async getByEmail(email: string): Promise<ResponseObject> {
+  async findByEmail(email: string): Promise<ResponseObject> {
     try {
       const user = await this.prisma.user.findUniqueOrThrow({
         where: { email },
