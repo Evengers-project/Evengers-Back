@@ -27,10 +27,6 @@ export class TypeService {
       })
       return { success: true, data: type }
     } catch (error) {
-      // Prisma unique constraint error code
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        return { success: false, message: "TYPE_NAME_UNIQUE" }
-      }
       return { success: false, message: error.message }
     }
   }

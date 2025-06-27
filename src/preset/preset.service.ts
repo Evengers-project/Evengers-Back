@@ -28,10 +28,6 @@ export class PresetService {
       })
       return { success: true, data: preset }
     } catch (error) {
-      // Gestion de la contrainte unique sur name
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        return { success: false, message: "PRESET_NAME_UNIQUE" }
-      }
       return { success: false, message: error.message }
     }
   }
