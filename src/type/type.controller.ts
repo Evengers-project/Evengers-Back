@@ -1,6 +1,6 @@
 import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common"
 import { ResponseObject } from "src/user/types"
-import { CreateTypeDto } from "./dto/CreateType.dto"
+import { CreateTypeDto } from "./dto/CreateTypeDto"
 import { TypeService } from "./type.service"
 import { RoleGuard } from "src/auth/guard/role.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
@@ -13,17 +13,17 @@ export class TypeController {
   @Public()
   @Get()
   async findAll() {
-    const res: ResponseObject = await this.typeService.findAll()
-    if (!res.success) {
-      throw new BadRequestException(res.message)
+    const result: ResponseObject = await this.typeService.findAll()
+    if (!result.success) {
+      throw new BadRequestException(result.message)
     }
-    return res.data
+    return result.data
   }
 
   @Public()
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() dto: CreateTypeDto) {
+  async create(@Body() dto: CreateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
 
     if (!result.success) {

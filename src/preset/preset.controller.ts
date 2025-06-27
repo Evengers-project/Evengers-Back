@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, Post, UseGuards } from "@nestjs/common"
+import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common"
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
@@ -15,6 +15,7 @@ export class PresetController {
 
   @Public()
   @Post()
+  @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreatePresetDto): Promise<void> {
     // 1) Vérif que le Type existe
     const { success: typeExists } = await this.typeService.findOne(dto.typeId)
