@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateProfileDto } from "./dto/CreateProfileDto"
+import { CreateProfileDtoPayload } from "./dto/CreateProfileDto"
 import { ResponseObject } from "src/user/types"
 import { Prisma } from "@prisma/client"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
@@ -27,7 +27,22 @@ export class ProfileService {
     }
   }
 
-  async create(data: CreateProfileDto) {}
+  async create(data: CreateProfileDtoPayload) {
+    try {
+      const { userId, addressId, ...new_data } = data
+      await this.prisma.profile.create({
+        data: {
+          ...new_data,
+          address: { connect: { id: addressId } },
+          user: { connect: { id: userId } },
+        },
+      })
+      console.log("profile ajoutée à l'utilisateur")
+      return { success: true, message: "profile ajoutée à l'utilisateur" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 
   async update(params: { where: Prisma.ProfileWhereUniqueInput; data: UpdateProfileDto }): Promise<ResponseObject> {
     try {

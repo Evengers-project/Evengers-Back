@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { CreateAvailabilityDto, CreateAvailabilityDtoPayload } from "./dto/create-availability.dto"
+import { CreateAvailabilityDtoPayload } from "./dto/create-availability.dto"
 import { UpdateAvailabilityDto } from "./dto/update-availability.dto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
@@ -7,9 +7,9 @@ import { ResponseObject } from "src/user/types"
 @Injectable()
 export class AvailabilityService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createAvailabilityDto: CreateAvailabilityDtoPayload): Promise<ResponseObject> {
+  async create(data: CreateAvailabilityDtoPayload): Promise<ResponseObject> {
     try {
-      await this.prisma.availability.create({ data: createAvailabilityDto })
+      await this.prisma.availability.create({ data })
       return { success: true, message: "date ajoutée à l'utilisateur" }
     } catch (error) {
       return { success: false, message: error.message }

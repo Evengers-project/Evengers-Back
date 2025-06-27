@@ -1,16 +1,33 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch, Post, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Ability, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { CreateProfileDto, CreateProfileDtoPayload } from "./dto/CreateProfileDto"
+import { RequestWithPayload } from "src/auth/types"
+import { ResponseObject } from "src/user/types"
+import { AddressService } from "src/address/address.service"
 
 @Controller("profile")
 export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly userHasAbilityService: UserhasabilityService,
+    private readonly addressService: AddressService,
   ) {}
+
+  @Post()
+  @RoleLevel(20)
+  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
+    await this.addressService.
+    const data: CreateProfileDtoPayload = {
+      ...createProfileDto,
+      userId: req.user.sub,
+    }
+    return await this.profileService.create(data)
+  }
 
   @Get()
   async findAll(): Promise<Profile[]> {
@@ -18,14 +35,6 @@ export class ProfileController {
     if (!profiles.success) throw new BadRequestException()
     return profiles.data
   }
-
-  // @Get(":id")
-  // async findByUserId(@Param("id") id: string): Promise<Profile> {
-  //   if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
-  //   const profile = await this.profileService.findByUserId(Number(id))
-  //   if (!profile.data) throw new NotFoundException(`User with id ${id} doesn't exist`)
-  //   return profile.data
-  // }
 
   @Get(":id")
   async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[] }> {
@@ -46,7 +55,7 @@ export class ProfileController {
 
   @CheckOwnership("findByUserId", ProfileService)
   @Patch(":id")
-  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto ): Promise<void> {
+  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto): Promise<void> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
     const profile = await this.profileService.findByUserId(Number(userId))
     if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)

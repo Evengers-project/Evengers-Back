@@ -1,4 +1,4 @@
-import { IsDate, IsDateString, IsNotEmpty, IsNumber, IsString } from "class-validator"
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
 
 export class CreateProfileDto {
   @IsString()
@@ -18,9 +18,16 @@ export class CreateProfileDto {
   phone: string
 
   @IsString()
+  @IsOptional()
   profilePicture: string
 
   @IsNumber()
   @IsNotEmpty()
   addressId: number
+}
+
+export class CreateProfileDtoPayload extends CreateProfileDto {
+  @IsNumber()
+  @IsNotEmpty()
+  userId: number
 }
