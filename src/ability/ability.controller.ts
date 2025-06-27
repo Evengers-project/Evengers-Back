@@ -23,7 +23,6 @@ export class AbilityController {
 
   @Public()
   @Get()
-  @HttpCode(HttpStatus.OK)
   async findAll() {
     const result: ResponseObject = await this.abilityService.findAll()
     if (!result.success) {

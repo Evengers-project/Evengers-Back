@@ -22,7 +22,6 @@ export class TypeController {
 
   @Public()
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
 

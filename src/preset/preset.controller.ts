@@ -15,7 +15,6 @@ export class PresetController {
 
   @Public()
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreatePresetDto): Promise<void> {
     // 1) Vérif que le Type existe
     const { success: typeExists } = await this.typeService.findOne(dto.typeId)
