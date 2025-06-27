@@ -165,7 +165,7 @@ model Notification {
 
 model Type {
   id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(50)
+  name      String   @unique @db.VarChar(50)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   events    Event[]
@@ -205,7 +205,7 @@ model Ability {
 
 model Preset {
   id        Int                @id @default(autoincrement())
-  name      String             @db.VarChar(50)
+  name      String             @unique @db.VarChar(50)
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
   typeId    Int

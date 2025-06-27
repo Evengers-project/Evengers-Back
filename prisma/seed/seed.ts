@@ -29,6 +29,7 @@ async function resetAutoIncrement() {
   await prisma.$executeRawUnsafe(`ALTER TABLE Address AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Profile AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Type AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Preset AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Event AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Association AUTO_INCREMENT = 1`)
 }
