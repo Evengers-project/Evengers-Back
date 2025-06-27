@@ -10,7 +10,6 @@ export class AbilityController {
 
   @Public()
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateAbilityDto): Promise<void> {
     const result: ResponseObject = await this.abilityService.create(dto)
     if (!result.success) {
