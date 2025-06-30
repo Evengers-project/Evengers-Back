@@ -9,18 +9,20 @@ import { seedProfiles } from "./seedProfiles"
 import { seedUsers } from "./seedUsers"
 import { seedEvents } from "./seedEvent"
 import { seedUserHasAssociation } from "./seedUserHasAssociation"
+import { seedAvailabilities } from "./seedAvailabilities"
 
 const prisma = new PrismaClient()
 
 // Optionnel : vider la base
 // async function clearDatabase() {
-//   await prisma.profile.deleteMany();
-//   await prisma.user.deleteMany();
-//   await prisma.address.deleteMany();
-//   await prisma.role.deleteMany();
-//   await prisma.type.deleteMany();
-//   await prisma.event.deleteMany();
-//   await prisma.association.deleteMany();
+//   await prisma.profile.deleteMany()
+//   await prisma.user.deleteMany()
+//   await prisma.address.deleteMany()
+//   await prisma.role.deleteMany()
+//   await prisma.type.deleteMany()
+//   await prisma.event.deleteMany()
+//   await prisma.association.deleteMany()
+//   await prisma.availability.deleteMany()
 // }
 
 async function resetAutoIncrement() {
@@ -32,6 +34,7 @@ async function resetAutoIncrement() {
   await prisma.$executeRawUnsafe(`ALTER TABLE Preset AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Event AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Association AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Availability AUTO_INCREMENT = 1`)
 }
 
 async function main() {
@@ -47,6 +50,7 @@ async function main() {
   await seedAssociation()
   await seedUserHasAssociation()
   await seedUserHasAbility()
+  await seedAvailabilities()
 
   // les autres fonctions d'insert dans la BDD
 }

@@ -269,6 +269,7 @@ model UserHasAbility {
   abilityId    Int
   ability      Ability  @relation(fields: [abilityId], references: [id], onDelete: Restrict, onUpdate: Cascade)
   averageScore Decimal  @db.Decimal(2, 1)
+  isChoosen    Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

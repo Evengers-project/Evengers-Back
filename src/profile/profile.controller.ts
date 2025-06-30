@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Patch } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Query } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Association, Profile } from "@prisma/client"
+import { Ability, Association, Profile, User } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
@@ -30,9 +30,37 @@ export class ProfileController {
   //   return profile.data
   // }
 
+  @Get("available")
+  async findAvailableUsersByEventIdAndAbilityId(@Query("eventId", ParseIntPipe) eventId: number, @Query("abilityId") abilityId?: number): Promise<{users: (Profile & { averageScore: number })[] } | { users: Profile[]}> {
+    //: Promise<{ users: Profile[]; averageAbilityScore: number }> {
+    const availableUsers = await this.profileService.findAvailableUsersByEvent(eventId)
+    if (!availableUsers.success) throw new NotFoundException(`Event with id ${eventId} doesn't exist`)
+
+    if (abilityId) {
+      const usersWithScore = await Promise.all(
+        availableUsers.data.map(async (UserProfile: Profile) => {
+          const averageAbilityScore = await this.userHasAbilityService.findAverageScoreByAbilityByUserId(UserProfile.userId, abilityId)
+          
+          // Si la data correspond au bon user on garde le score sinon on retourne 0
+          const averageScore = averageAbilityScore.data?.userId === UserProfile.userId ? Number(averageAbilityScore.data.averageScore) : 0
+          return {
+            ...UserProfile,
+            averageScore: averageScore,
+          }
+        }),
+      )
+      // Tri décroissant par score : on affcihe d'abord l'utilisateur avec le meilleur score
+      usersWithScore.sort((a, b) => b.averageScore - a.averageScore)
+      return { users: usersWithScore }
+    }
+    return {
+      users: availableUsers.data,
+    }
+  }
+
   @RoleLevel(21)
   @Get(":id")
-  async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[], associations: Partial<Association>[] }> {
+  async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[]; associations: Partial<Association>[] }> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
 
     const profile = await this.profileService.findByUserId(Number(userId))
@@ -53,7 +81,7 @@ export class ProfileController {
 
   @CheckOwnership("findByUserId", ProfileService)
   @Patch(":id")
-  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto ): Promise<void> {
+  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto): Promise<void> {
     if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
     const profile = await this.profileService.findByUserId(Number(userId))
     if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)

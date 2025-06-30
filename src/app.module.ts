@@ -16,6 +16,7 @@ import { AbilityModule } from "./ability/ability.module"
 import { AssociationModule } from './association/association.module';
 import { UserhasassociationModule } from './userhasassociation/userhasassociation.module';
 import { PresetModule } from "./preset/preset.module"
+import { UserhaseventandhabilityModule } from './userhaseventandhability/userhaseventandhability.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { PresetModule } from "./preset/preset.module"
     AssociationModule,
     UserhasassociationModule,
     PresetModule,
+    UserhaseventandhabilityModule,
   ],
   controllers: [],
   providers: [
