@@ -3,10 +3,13 @@ import { PrismaService } from "../../prisma/prisma.service"
 import { UserDto } from "./dto/UserDto"
 import * as bcrypt from "bcrypt"
 import { ResponseObject } from "./types"
+import { EventService } from "src/event/event.service"
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+  ) {}
 
   async create(data: UserDto): Promise<ResponseObject> {
     try {
@@ -48,4 +51,6 @@ export class UserService {
       return { success: false, message: error.message }
     }
   }
+
+  
 }
