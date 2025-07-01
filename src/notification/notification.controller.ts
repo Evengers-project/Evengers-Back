@@ -1,5 +1,4 @@
 import { Controller, Get, HttpException, HttpStatus, Param } from "@nestjs/common"
-import { NotificationService } from "./notification.service"
 import { UserhasNotificationService } from "src/userhasnotification/userhasnotification.service"
 
 @Controller("notification")
