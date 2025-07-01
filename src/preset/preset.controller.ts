@@ -4,6 +4,7 @@ import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
 import { AbilityService } from "src/ability/ability.service"
 import { Public } from "src/utils/decorators/auth/public.decorator"
+import { Preset } from "@prisma/client"
 
 @Controller("admin/preset")
 export class PresetController {
@@ -15,7 +16,7 @@ export class PresetController {
 
   @Public()
   @Get()
-  async findAll() {
+  async findAll(): Promise<Preset[]> {
     const result = await this.presetService.findAll()
     if (!result.success) throw new BadRequestException(result.message)
     return result.data

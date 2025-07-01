@@ -5,6 +5,7 @@ import { AuthGuard } from "src/auth/guard/auth.guard"
 import { UpdateRoleDto } from "./dto/UpdateRoleDto"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 import { ResponseObject } from "src/user/types"
+import { Role } from "@prisma/client"
 
 @Controller("admin/role")
 export class RoleController {
@@ -13,7 +14,7 @@ export class RoleController {
   @Public()
   @Get()
   //@UseGuards(AuthGuard)
-  async findAll() {
+  async findAll(): Promise<Role[]> {
     const result = await this.roleService.findAll()
     if (!result.success) throw new BadRequestException(result.message)
     return result.data
