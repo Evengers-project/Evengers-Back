@@ -24,19 +24,6 @@ export class ProfileController {
     private readonly userService: UserService,
   ) {}
 
-  @Post()
-  @RoleLevel(20)
-  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
-    const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
-    const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
-    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
-      ...new_data,
-      userId: req.user.sub,
-      addressId: dataAddress.data.id,
-    }
-    return await this.profileService.create(data)
-  }
-
   @Get()
   async findAll(): Promise<Profile[]> {
     const profiles = await this.profileService.findAll()
@@ -78,10 +65,10 @@ export class ProfileController {
 
   @RoleLevel(21)
   @Get(":id")
-  async findByUserId(@Param("id") userId: string): Promise<{ profile: Profile; abilities: Ability[]; associations: Partial<Association>[] }> {
-    if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
-
-    const user = await this.userService.findById(Number(userId))
+  async findByUserId(
+    @Param("id", ParseIntPipe) userId: number,
+  ): Promise<{ profile: Profile; abilities: Ability[]; associations: Partial<Association>[] }> {
+    const user = await this.userService.findById(userId)
     if (!user.data) {
       throw new NotFoundException(`User with id ${userId} doesn't exist`)
     }
@@ -98,11 +85,23 @@ export class ProfileController {
     }
   }
 
+  @Post()
+  @RoleLevel(20)
+  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
+    const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
+    const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
+    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
+      ...new_data,
+      userId: req.user.sub,
+      addressId: dataAddress.data.id,
+    }
+    return await this.profileService.create(data)
+  }
+
   @CheckOwnership("findByUserId", ProfileService)
   @Patch(":id")
-  async update(@Param("id") userId: string, @Body() body: UpdateProfileDto): Promise<void> {
-    if (isNaN(parseInt(userId, 10))) throw new BadRequestException("invalid ID ")
-    const profile = await this.profileService.findByUserId(Number(userId))
+  async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
+    const profile = await this.profileService.findByUserId(userId)
     if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)
     await this.profileService.updateByUserId(Number(userId), body)
   }

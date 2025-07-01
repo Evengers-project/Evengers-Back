@@ -9,24 +9,18 @@ export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
   @Public()
-  @Post()
-  async create(@Body() dto: CreateAbilityDto): Promise<void> {
-    const result: ResponseObject = await this.abilityService.create(dto)
-    if (!result.success) {
-      if (result.message === "TYPE_NAME_UNIQUE") {
-        throw new ConflictException("Un compétence avec ce nom existe déjà")
-      }
-      throw new BadRequestException(result.message)
-    }
-  }
-
-  @Public()
   @Get()
   async findAll() {
     const result: ResponseObject = await this.abilityService.findAll()
-    if (!result.success) {
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
+
     return result.data
+  }
+
+  @Public()
+  @Post()
+  async create(@Body() dto: CreateAbilityDto): Promise<void> {
+    const result: ResponseObject = await this.abilityService.create(dto)
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }
