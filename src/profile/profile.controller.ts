@@ -15,13 +15,13 @@ export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly userHasAbilityService: UserhasabilityService,
-    private readonly addressService: AddressService,
+    //private readonly addressService: AddressService,
   ) {}
 
   @Post()
   @RoleLevel(20)
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
-    await this.addressService.
+    //await this.addressService.
     const data: CreateProfileDtoPayload = {
       ...createProfileDto,
       userId: req.user.sub,
