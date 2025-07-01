@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from "class-validator"
 
 export class CreateAddressDto {
   @IsString()
@@ -19,9 +19,13 @@ export class CreateAddressDto {
 
   @IsNumber()
   @IsOptional()
+  @Min(-180)
+  @Max(180)
   longitude: number
 
   @IsNumber()
   @IsOptional()
+  @Min(-90)
+  @Max(90)
   latitude: number
 }
