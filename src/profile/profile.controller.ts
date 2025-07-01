@@ -18,7 +18,7 @@ export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly userHasAbilityService: UserhasabilityService,
-    //private readonly addressService: AddressService,
+    private readonly addressService: AddressService,
     private readonly userHasAssociationService: UserhasassociationService,
     private readonly abilityService: AbilityService,
     private readonly userService: UserService,
@@ -27,11 +27,12 @@ export class ProfileController {
   @Post()
   @RoleLevel(20)
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
-    const { location, city, country, latitude, longitude, ...new_data } = createProfileDto
-    //await this.addressService.
-    const data: CreateProfileDtoPayload = {
+    const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
+    const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
+    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
       ...new_data,
       userId: req.user.sub,
+      addressId: dataAddress.data.id,
     }
     return await this.profileService.create(data)
   }

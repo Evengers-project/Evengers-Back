@@ -27,4 +27,7 @@ export class CreateProfileDtoPayload extends CreateProfileDto {
   @IsNumber()
   @IsNotEmpty()
   userId: number
+  @IsNumber()
+  @IsNotEmpty()
+  addressId: number
 }

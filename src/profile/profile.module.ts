@@ -6,9 +6,10 @@ import { UserhasassociationModule } from "src/userhasassociation/userhasassociat
 import { EventModule } from "src/event/event.module"
 import { AbilityModule } from "src/ability/ability.module"
 import { UserModule } from "src/user/user.module"
+import { AddressModule } from "src/address/address.module"
 
 @Module({
-  imports: [UserhasabilityModule, UserhasassociationModule, EventModule, AbilityModule, UserModule],
+  imports: [UserhasabilityModule, UserhasassociationModule, EventModule, AbilityModule, UserModule, AddressModule],
   providers: [ProfileService],
   controllers: [ProfileController],
 })

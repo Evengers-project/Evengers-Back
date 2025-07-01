@@ -31,7 +31,7 @@ export class ProfileService {
     }
   }
 
-  async create(data: CreateProfileDtoPayload) {
+  async create(data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode">) {
     try {
       const { userId, addressId, ...new_data } = data
       await this.prisma.profile.create({
@@ -41,8 +41,7 @@ export class ProfileService {
           user: { connect: { id: userId } },
         },
       })
-      console.log("profile ajoutée à l'utilisateur")
-      return { success: true, message: "profile ajoutée à l'utilisateur" }
+      return { success: true, message: "profil ajoutée à l'utilisateur" }
     } catch (error) {
       return { success: false, message: error.message }
     }

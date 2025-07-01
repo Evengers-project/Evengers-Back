@@ -25,9 +25,3 @@ export class CreateAddressDto {
   @IsOptional()
   latitude: number
 }
-
-export class CreateAddressDtoPayload extends CreateAddressDto {
-  @IsNumber()
-  @IsNotEmpty()
-  userId: number
-}
