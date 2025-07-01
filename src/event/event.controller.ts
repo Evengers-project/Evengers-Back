@@ -3,10 +3,16 @@ import { EventService } from "./event.service"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { EventHasAbilityDto } from "src/eventhasability/dto/EventHasAbilityDto"
 import { UserHasEventAndAbilityDto } from "src/userhaseventandhability/dto/UserHasEventAndAbilityDto"
+import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
+import { UserhaseventandhabilityService } from "src/userhaseventandhability/userhaseventandhability.service"
 
 @Controller("event")
 export class EventController {
-  constructor(private readonly eventService: EventService) {}
+  constructor(
+    private readonly eventService: EventService,
+    private readonly eventHasAbility: EventhasabilityService,
+    private readonly userHasEventAndAbility: UserhaseventandhabilityService
+  ) {}
 
   //GET
   @Get()
@@ -38,7 +44,9 @@ export class EventController {
 
   @Post(":id/assignment/publish")
   async publishEvent(@Body() abilities: EventHasAbilityDto, @Body() userAssignment: UserHasEventAndAbilityDto) {
-    //const abilitiesInEvent = 
+    const addAbilities = this.eventHasAbility.create(abilities)
+    const addUserInAbilities = this.userHasEventAndAbility.create(userAssignment)
+    
   }
 
   @Post(":id/assignment/save")
