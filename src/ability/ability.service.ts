@@ -16,6 +16,15 @@ export class AbilityService {
     }
   }
 
+  async find(id: number): Promise<ResponseObject> {
+    try {
+      const ability = await this.prisma.ability.findUnique({ where: { id } })
+      return { success: true, data: ability }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
   async create(dto: CreateAbilityDto): Promise<ResponseObject> {
     try {
       const ability = await this.prisma.ability.create({
