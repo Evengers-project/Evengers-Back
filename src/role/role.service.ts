@@ -8,12 +8,16 @@ import { UpdateRoleDto } from "./dto/UpdateRoleDto"
 export class RoleService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateRoleDto) {
-    return this.prisma.role.create({ data })
+  async findById(id: Prisma.RoleWhereUniqueInput): Promise<Role | null> {
+    return this.prisma.role.findUnique({ where: id })
   }
 
-  async getAll(): Promise<Role[]> {
+  async findAll(): Promise<Role[]> {
     return this.prisma.role.findMany()
+  }
+
+  async create(data: CreateRoleDto) {
+    return this.prisma.role.create({ data })
   }
 
   async update(id: number, data: UpdateRoleDto): Promise<Role> {
@@ -25,9 +29,5 @@ export class RoleService {
 
   async delete(id: number) {
     return this.prisma.role.delete({ where: { id } })
-  }
-
-  async getById(id: Prisma.RoleWhereUniqueInput): Promise<Role | null> {
-    return this.prisma.role.findUnique({ where: id })
   }
 }

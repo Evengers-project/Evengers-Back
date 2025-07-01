@@ -7,6 +7,18 @@ import { Prisma } from "@prisma/client"
 @Injectable()
 export class PresetService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(): Promise<ResponseObject> {
+    try {
+      const preset = await this.prisma.preset.findMany({
+        include: { type: true, abilities: true },
+      })
+      return { success: true, data: preset }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
   async create(dto: CreatePresetDto): Promise<ResponseObject> {
     try {
       const preset = await this.prisma.preset.create({
@@ -25,16 +37,6 @@ export class PresetService {
             include: { ability: true },
           },
         },
-      })
-      return { success: true, data: preset }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-  async findAll(): Promise<ResponseObject> {
-    try {
-      const preset = await this.prisma.preset.findMany({
-        include: { type: true, abilities: true },
       })
       return { success: true, data: preset }
     } catch (error) {

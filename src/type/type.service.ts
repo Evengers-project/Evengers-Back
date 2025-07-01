@@ -16,6 +16,15 @@ export class TypeService {
     }
   }
 
+  async findAll(): Promise<ResponseObject> {
+    try {
+      const type = await this.prisma.type.findMany()
+      return { success: true, data: type }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
   async create(dto: CreateTypeDto): Promise<ResponseObject> {
     try {
       const type = await this.prisma.type.create({
@@ -23,14 +32,6 @@ export class TypeService {
           name: dto.name,
         },
       })
-      return { success: true, data: type }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-  async findAll(): Promise<ResponseObject> {
-    try {
-      const type = await this.prisma.type.findMany()
       return { success: true, data: type }
     } catch (error) {
       return { success: false, message: error.message }

@@ -24,11 +24,6 @@ export class AssociationController {
   async create(@Body() dto: CreateAssociationDto): Promise<void> {
     const result: ResponseObject = await this.associationService.create(dto)
 
-    if (!result.success) {
-      if (result.message === "ASSOCIATION_NAME_UNIQUE") {
-        throw new ConflictException("Une association avec ce nom existe déjà")
-      }
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }
