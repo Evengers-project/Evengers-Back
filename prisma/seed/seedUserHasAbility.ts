@@ -11,7 +11,7 @@ export async function seedUserHasAbility() {
       userId: 2,
       abilityId: 1,
       averageScore: 4,
-      isChoosen: true
+      isChoosen: true,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -21,7 +21,7 @@ export async function seedUserHasAbility() {
       userId: 2,
       abilityId: 2,
       averageScore: 1,
-      isChoosen: true
+      isChoosen: true,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -31,7 +31,7 @@ export async function seedUserHasAbility() {
       userId: 2,
       abilityId: 3,
       averageScore: 3,
-      isChoosen: false
+      isChoosen: false,
     },
   })
 
@@ -43,7 +43,7 @@ export async function seedUserHasAbility() {
       userId: 3,
       abilityId: 4,
       averageScore: 4,
-      isChoosen: true
+      isChoosen: true,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -53,7 +53,7 @@ export async function seedUserHasAbility() {
       userId: 3,
       abilityId: 5,
       averageScore: 1,
-      isChoosen: false
+      isChoosen: false,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -63,7 +63,7 @@ export async function seedUserHasAbility() {
       userId: 3,
       abilityId: 6,
       averageScore: 3,
-      isChoosen: false
+      isChoosen: false,
     },
   })
 
@@ -75,7 +75,7 @@ export async function seedUserHasAbility() {
       userId: 4,
       abilityId: 1,
       averageScore: 4.5,
-      isChoosen: true
+      isChoosen: true,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -85,7 +85,7 @@ export async function seedUserHasAbility() {
       userId: 4,
       abilityId: 5,
       averageScore: 2.1,
-      isChoosen: true
+      isChoosen: true,
     },
   })
   await prisma.userHasAbility.upsert({
@@ -95,7 +95,7 @@ export async function seedUserHasAbility() {
       userId: 4,
       abilityId: 2,
       averageScore: 3.6,
-      isChoosen: true
+      isChoosen: true,
     },
   })
 }
