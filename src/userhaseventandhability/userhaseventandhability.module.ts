@@ -3,6 +3,7 @@ import { UserhaseventandhabilityService } from './userhaseventandhability.servic
 import { UserhaseventandhabilityController } from './userhaseventandhability.controller';
 
 @Module({
+  exports: [UserhaseventandhabilityService],
   controllers: [UserhaseventandhabilityController],
   providers: [UserhaseventandhabilityService],
 })

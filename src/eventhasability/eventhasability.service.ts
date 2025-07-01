@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common"
+import { RemoveEventHasAbilityDto } from "./dto/RemoveEventHasAbilityDto"
 import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
@@ -17,6 +18,22 @@ export class EventhasabilityService {
         skipDuplicates: true,
       })
       return { success: true, message: "taches ajoutée à l'évènement" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async remove(data: RemoveEventHasAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.eventHasAbility.delete({
+        where: {
+          abilityId_eventId: {
+            abilityId: data.abilityId,
+            eventId: data.eventId,
+          },
+        },
+      })
+      return { success: true, message: "Ability removed successfully" }
     } catch (error) {
       return { success: false, message: error.message }
     }
@@ -41,9 +58,5 @@ export class EventhasabilityService {
 
   update(id: number) {
     return `This action updates a #${id} eventhasability`
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} eventhasability`
   }
 }

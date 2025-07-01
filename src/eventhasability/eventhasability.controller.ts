@@ -28,9 +28,4 @@ export class EventhasabilityController {
   update(@Param("id") id: string) {
     return this.eventHasAbilityService.update(+id)
   }
-
-  @Delete(":id")
-  remove(@Param("id") id: string) {
-    return this.eventHasAbilityService.remove(+id)
-  }
 }

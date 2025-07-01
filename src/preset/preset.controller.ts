@@ -12,7 +12,7 @@ export class PresetController {
   constructor(
     private readonly presetService: PresetService,
     private readonly typeService: TypeService,
-    private readonly abilityService: AbilityService,
+    //private readonly abilityService: AbilityService,
     private readonly eventhasabilityService: EventhasabilityService,
   ) {}
 

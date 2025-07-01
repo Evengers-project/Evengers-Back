@@ -16,11 +16,12 @@ import { AbilityModule } from "./ability/ability.module"
 import { AssociationModule } from "./association/association.module"
 import { UserhasassociationModule } from "./userhasassociation/userhasassociation.module"
 import { PresetModule } from "./preset/preset.module"
+import { UserhaseventandhabilityModule } from './userhaseventandhability/userhaseventandhability.module';
+import { EventhasabilityModule } from './eventhasability/eventhasability.module';
 import { NotificationController } from "./notification/notification.controller"
 import { NotificationModule } from "./notification/notification.module"
 import { UserhasnotificationModule } from "./userhasnotification/userhasnotification.module"
-import { UserhaseventandhabilityModule } from "./userhaseventandhability/userhaseventandhability.module"
-import { EventhasabilityModule } from "./eventhasability/eventhasability.module"
+import { UserhaseventModule } from './userhasevent/userhasevent.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { EventhasabilityModule } from "./eventhasability/eventhasability.module"
     UserhaseventandhabilityModule,
     EventhasabilityModule,
     AssociationModule,
+    UserhaseventModule,
   ],
   controllers: [NotificationController],
   providers: [

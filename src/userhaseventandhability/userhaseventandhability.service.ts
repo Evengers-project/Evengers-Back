@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { CreateUserHasEventAndAbilityDto } from "./dto/CreateUserHasEventAndAbilityDto"
 
 @Injectable()
 export class UserhaseventandhabilityService {
@@ -36,5 +37,55 @@ export class UserhaseventandhabilityService {
     } catch (error) {
       return { success: false, message: error.message }
     }
+  }
+
+  async create(data: CreateUserHasEventAndAbilityDto): Promise<ResponseObject> {
+    try {
+      const { eventId, assignments } = data
+
+      // Vérifier que chaque userId n'apparait qu'une seule fois pour cet event
+      const userIds = assignments.map((a) => a.userId)
+      const uniqueUserIds = new Set(userIds)
+      if (uniqueUserIds.size !== userIds.length) {
+        return { success: false, message: "Un utilisateur ne peut pas être assigné plusieurs fois au même événement" }
+      }
+
+      // Vérifier que seul un userId soit affecté à un abilityId
+      const abilityIds = assignments.map((a) => a.abilityId)
+      const uniqueAbilityIds = new Set(abilityIds)
+      if (uniqueAbilityIds.size !== abilityIds.length) {
+        return { success: false, message: "Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement" }
+      }
+
+      await this.prisma.userHasEventAndAbility.createMany({
+        data: assignments.map(({ userId, abilityId, availabilityId }) => ({
+          eventId,
+          userId,
+          abilityId,
+          availabilityId,
+        })),
+        skipDuplicates: true,
+      })
+      return { success: true, message: "User added successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async remove() {
+    // try {
+    //   await this.prisma.userHasEventAndAbility.delete({
+    //     where: {
+    //       userId_eventId_abilityId: {
+    //         userId: data.userId,
+    //         eventId: data.eventId,
+    //         abilityId: data.abilityId,
+    //       },
+    //     },
+    //   })
+    //   return { success: true, message: "User deleted successfully" }
+    // } catch(error) {
+    //   return { success: false, message: error.message }
+    // }
   }
 }
