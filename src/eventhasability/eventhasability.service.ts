@@ -1,24 +1,39 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from "@nestjs/common"
+import { ResponseObject } from "src/user/types"
+import { PrismaService } from "prisma/prisma.service"
+import { EventHasAbilityDto } from "./dto/EventHasAbilityDto"
 
 @Injectable()
 export class EventhasabilityService {
-  create() {
-    return 'This action adds a new eventhasability';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(data: EventHasAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.eventHasAbility.create({
+        data: {
+          eventId: data.eventId,
+          abilityId: data.abilityId,
+        },
+      })
+      return { success: true, message: "Abilities added successfully in event" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
   }
 
-  findAll() {
-    return `This action returns all eventhasability`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} eventhasability`;
-  }
-
-  update(id: number) {
-    return `This action updates a #${id} eventhasability`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} eventhasability`;
+  async remove(data: EventHasAbilityDto) {
+    try {
+      await this.prisma.eventHasAbility.delete({
+        where: {
+          abilityId_eventId: {
+            abilityId: data.abilityId,
+            eventId: data.eventId,
+          },
+        },
+      })
+      return { success: true, message: "Ability removed successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
   }
 }

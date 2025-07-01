@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { UserHasEventAndAbilityDto } from "./dto/UserHasEventAndAbilityDto"
 
 @Injectable()
 export class UserhaseventandhabilityService {
@@ -34,6 +35,59 @@ export class UserhaseventandhabilityService {
 
       return { success: true, data: average }
     } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async create(data: UserHasEventAndAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.userHasEventAndAbility.create({
+        data: {
+          eventId: data.eventId,
+          userId: data.userId,
+          abilityId: data.abilityId,
+          availabilityId: data.availabilityId,
+        },
+      })
+      return { success: true, message: "User added successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async updateScore(data: UserHasEventAndAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.userHasEventAndAbility.update({
+        where: {
+          userId_eventId_abilityId: {
+            userId: data.userId,
+            eventId: data.eventId,
+            abilityId: data.abilityId,
+          },
+        },
+        data: {
+          score: data.score,
+        },
+      })
+      return { success: true, message: "Score updated successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async remove(data: UserHasEventAndAbilityDto) {
+    try {
+      await this.prisma.userHasEventAndAbility.delete({
+        where: {
+          userId_eventId_abilityId: {
+            userId: data.userId,
+            eventId: data.eventId,
+            abilityId: data.abilityId,
+          },
+        },
+      })
+      return { success: true, message: "User deleted successfully" }
+    } catch(error) {
       return { success: false, message: error.message }
     }
   }
