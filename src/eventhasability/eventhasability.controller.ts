@@ -7,7 +7,7 @@ export class EventhasabilityController {
   constructor(private readonly eventHasAbilityService: EventhasabilityService) {}
 
   @Post()
-  async create(@Body() createEventHasAbilityDto: CreateEventHasAbilityDto) {
+  async create(@Body() createEventHasAbilityDto: CreateEventHasAbilityDto): Promise<void> {
     const { abilityId } = createEventHasAbilityDto
     const allAbilityExist = await this.eventHasAbilityService.findAbilitiesExist(abilityId)
     if (!allAbilityExist) throw new HttpException("Ability Not Found", HttpStatus.NOT_FOUND)
