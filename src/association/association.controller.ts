@@ -13,9 +13,7 @@ export class AssociationController {
   @Get()
   async findAll() {
     const result: ResponseObject = await this.associationService.findAll()
-    if (!result.success) {
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
     return result.data
   }
 
@@ -23,7 +21,6 @@ export class AssociationController {
   @Post()
   async create(@Body() dto: CreateAssociationDto): Promise<void> {
     const result: ResponseObject = await this.associationService.create(dto)
-
     if (!result.success) throw new BadRequestException(result.message)
   }
 }

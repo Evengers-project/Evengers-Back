@@ -6,23 +6,23 @@ import { CreateAvailabilityDtoPayload } from "./dto/CreateAvailability.dto"
 @Injectable()
 export class AvailabilityService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(data: CreateAvailabilityDtoPayload): Promise<ResponseObject> {
+  async findOne(id: number) {
     try {
-      await this.prisma.availability.create({ data })
-      return { success: true, message: "date ajoutée à l'utilisateur" }
+      const availability = await this.prisma.availability.findUniqueOrThrow({ where: { id } })
+      return { success: true, data: availability }
     } catch (error) {
       return { success: false, message: error.message }
     }
   }
 
-  findAll() {
+  async findAll() {
     return `This action returns all availability`
   }
 
-  async findOne(id: number) {
+  async create(data: CreateAvailabilityDtoPayload): Promise<ResponseObject> {
     try {
-      const availability = await this.prisma.availability.findUniqueOrThrow({ where: { id } })
-      return { success: true, data: availability }
+      await this.prisma.availability.create({ data })
+      return { success: true, message: "date ajoutée à l'utilisateur" }
     } catch (error) {
       return { success: false, message: error.message }
     }

@@ -14,13 +14,21 @@ export class PresetController {
   ) {}
 
   @Public()
+  @Get()
+  async findAll() {
+    const result = await this.presetService.findAll()
+    if (!result.success) {
+      throw new BadRequestException(result.message)
+    }
+    return result.data
+  }
+
+  @Public()
   @Post()
   async create(@Body() dto: CreatePresetDto): Promise<void> {
     // 1) Vérif que le Type existe
     const { success: typeExists } = await this.typeService.findById(dto.typeId)
-    if (!typeExists) {
-      throw new BadRequestException(`Type #${dto.typeId} invalide`)
-    }
+    if (!typeExists) throw new BadRequestException(`Type #${dto.typeId} invalide`)
 
     // 2) Vérif que toutes les abilities existent
     const { success: allAbilitiesExist, data: count } = await this.abilityService.countByIds(dto.abilityIds)
@@ -30,21 +38,6 @@ export class PresetController {
 
     // 3) Création
     const result = await this.presetService.create(dto)
-    if (!result.success) {
-      if (result.message === "PRESET_NAME_UNIQUE") {
-        throw new ConflictException("Un preset avec ce nom existe déjà")
-      }
-      throw new BadRequestException(result.message)
-    }
-  }
-
-  @Public()
-  @Get()
-  async findAll() {
-    const result = await this.presetService.findAll()
-    if (!result.success) {
-      throw new BadRequestException(result.message)
-    }
-    return result.data
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }

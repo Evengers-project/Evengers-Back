@@ -7,19 +7,28 @@ import { CreateAbilityDto } from "./dto/CreateAbilityDto"
 export class AbilityService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async countByIds(ids: number[]): Promise<ResponseObject> {
+  async find(id: number): Promise<ResponseObject> {
     try {
-      const count = await this.prisma.ability.count({ where: { id: { in: ids } } })
-      return { success: true, data: count }
+      const ability = await this.prisma.ability.findUnique({ where: { id } })
+      return { success: true, data: ability }
     } catch (error) {
       return { success: false, message: error.message }
     }
   }
 
-  async find(id: number): Promise<ResponseObject> {
+  async findAll(): Promise<ResponseObject> {
     try {
-      const ability = await this.prisma.ability.findUnique({ where: { id } })
+      const ability = await this.prisma.ability.findMany()
       return { success: true, data: ability }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async countByIds(ids: number[]): Promise<ResponseObject> {
+    try {
+      const count = await this.prisma.ability.count({ where: { id: { in: ids } } })
+      return { success: true, data: count }
     } catch (error) {
       return { success: false, message: error.message }
     }
@@ -31,15 +40,6 @@ export class AbilityService {
         data: { name: dto.name },
       })
 
-      return { success: true, data: ability }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-
-  async findAll(): Promise<ResponseObject> {
-    try {
-      const ability = await this.prisma.ability.findMany()
       return { success: true, data: ability }
     } catch (error) {
       return { success: false, message: error.message }
