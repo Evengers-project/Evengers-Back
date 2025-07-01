@@ -24,7 +24,6 @@ export class TypeController {
   @Post()
   async create(@Body() dto: CreateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
-
     if (!result.success) throw new BadRequestException(result.message)
   }
 }

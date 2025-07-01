@@ -6,6 +6,7 @@ import { ResponseObject } from "src/user/types"
 @Injectable()
 export class AddressService {
   constructor(private readonly prisma: PrismaService) {}
+
   async create(data: CreateAddressDto): Promise<ResponseObject> {
     try {
       const dataAddress = await this.prisma.address.create({ data })
