@@ -6,18 +6,16 @@ import {
   Get,
   HttpException,
   HttpStatus,
-  InternalServerErrorException,
   Param,
   ParseIntPipe,
   Post,
 } from "@nestjs/common"
 import { EventService } from "./event.service"
-import { CreateEventDto } from "./dto.ts/CreateEventDto"
-import { UserHasEventAndAbilityDto } from "src/userhaseventandhability/dto/UserHasEventAndAbilityDto"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { UserhaseventandhabilityService } from "src/userhaseventandhability/userhaseventandhability.service"
 import { UserhaseventService } from "src/userhasevent/userhasevent.service"
 import { CreateEventWithOrganizerDto } from "./dto.ts/CreateEventWithOrganizerDto"
+import { CreateUserHasEventAndAbilityDto } from "src/userhaseventandhability/dto/CreateUserHasEventAndAbilityDto"
 
 @Controller("event")
 export class EventController {
@@ -61,21 +59,27 @@ export class EventController {
   }
 
   @Post(":id/assignment/publish")
-  async publishEvent(@Body() userAssignment: UserHasEventAndAbilityDto): Promise<void> {
-    const abilities = { eventId: userAssignment.eventId, abilityId: userAssignment.abilityId }
-    const addAbilities = await this.eventHasAbilityService.create(abilities)
-    if (!addAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+  async publishEvent(@Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    const addAbilities = await this.eventHasAbilityService.create({
+      eventId: userAssignment.eventId,
+      abilityId: userAssignment.abilityId,
+    })
+    if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
+
     const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
-    if (!addUserInAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
-    await this.eventService.updatePublished(abilities.eventId)
+    if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
+    await this.eventService.updatePublished(userAssignment.eventId)
   }
 
   @Post(":id/assignment/save")
-  async saveEvent(@Body() userAssignment: UserHasEventAndAbilityDto): Promise<void> {
-    const abilities = { eventId: userAssignment.eventId, abilityId: userAssignment.abilityId }
-    const addAbilities = await this.eventHasAbilityService.create(abilities)
-    if (!addAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+  async saveEvent(@Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    const addAbilities = await this.eventHasAbilityService.create({
+      eventId: userAssignment.eventId,
+      abilityId: userAssignment.abilityId,
+    })
+    if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
+
     const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
-    if (!addUserInAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+    if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { EventHasAbilityDto } from "./dto/EventHasAbilityDto"
+import { RemoveEventHasAbilityDto } from "./dto/RemoveEventHasAbilityDto"
 import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
@@ -23,7 +23,7 @@ export class EventhasabilityService {
     }
   }
 
-  async remove(data: EventHasAbilityDto) {
+  async remove(data: RemoveEventHasAbilityDto) {
     try {
       await this.prisma.eventHasAbility.delete({
         where: {

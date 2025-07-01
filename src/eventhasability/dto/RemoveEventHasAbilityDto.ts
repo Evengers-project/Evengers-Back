@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsNumber } from "class-validator"
 
-export class EventHasAbilityDto {
+export class RemoveEventHasAbilityDto {
 
   @IsNumber()
   @IsNotEmpty()
