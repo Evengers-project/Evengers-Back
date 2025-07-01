@@ -16,7 +16,7 @@ export class ProfileController {
     private readonly userHasAbilityService: UserhasabilityService,
     private readonly userHasAssociationService: UserhasassociationService,
     private readonly abilityService: AbilityService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
   ) {}
 
   @Get()

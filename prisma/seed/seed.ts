@@ -8,8 +8,10 @@ import { seedAddress } from "./seedAddresses"
 import { seedProfiles } from "./seedProfiles"
 import { seedUsers } from "./seedUsers"
 import { seedEvents } from "./seedEvent"
-import { seedUserHasAssociation } from "./seedUserHasAssociation"
+import { seedNotifications } from "./seedNotifications"
+import { seedUserHasNotification } from "./seedUserHasNotification"
 import { seedAvailabilities } from "./seedAvailabilities"
+import { seedUserHasAssociation } from "./seedUserHasAssociation"
 
 const prisma = new PrismaClient()
 
@@ -34,6 +36,7 @@ async function resetAutoIncrement() {
   await prisma.$executeRawUnsafe(`ALTER TABLE Preset AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Event AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Association AUTO_INCREMENT = 1`)
+  await prisma.$executeRawUnsafe(`ALTER TABLE Notification AUTO_INCREMENT = 1`)
   await prisma.$executeRawUnsafe(`ALTER TABLE Availability AUTO_INCREMENT = 1`)
 }
 
@@ -47,9 +50,11 @@ async function main() {
   await seedUsers()
   await seedProfiles()
   await seedEvents()
+  await seedNotifications()
   await seedAssociation()
   await seedUserHasAssociation()
   await seedUserHasAbility()
+  await seedUserHasNotification()
   await seedAvailabilities()
 
   // les autres fonctions d'insert dans la BDD
