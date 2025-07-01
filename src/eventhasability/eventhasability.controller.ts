@@ -1,33 +1,36 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { EventhasabilityService } from './eventhasability.service';
-import { CreateEventhasabilityDto } from './dto/create-eventhasability.dto';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus } from "@nestjs/common"
+import { EventhasabilityService } from "./eventhasability.service"
+import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
 
-@Controller('eventhasability')
+@Controller("eventhasability")
 export class EventhasabilityController {
-  constructor(private readonly eventhasabilityService: EventhasabilityService) {}
+  constructor(private readonly eventHasAbilityService: EventhasabilityService) {}
 
   @Post()
-  create(@Body() createEventhasabilityDto: CreateEventhasabilityDto) {
-    return this.eventhasabilityService.create(createEventhasabilityDto);
+  async create(@Body() createEventHasAbilityDto: CreateEventHasAbilityDto) {
+    const { abilityId } = createEventHasAbilityDto
+    const allAbilityExist = await this.eventHasAbilityService.findAbilitiesExist(abilityId)
+    if (!allAbilityExist) throw new HttpException("Ability Not Found", HttpStatus.NOT_FOUND)
+    return this.eventHasAbilityService.create(createEventHasAbilityDto)
   }
 
   @Get()
   findAll() {
-    return this.eventhasabilityService.findAll();
+    return this.eventHasAbilityService.findAll()
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.eventhasabilityService.findOne(+id);
+  @Get(":id")
+  findOne(@Param("id") id: string) {
+    return this.eventHasAbilityService.findOne(+id)
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body()) {
-    return this.eventhasabilityService.update(+id);
+  @Patch(":id")
+  update(@Param("id") id: string) {
+    return this.eventHasAbilityService.update(+id)
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.eventhasabilityService.remove(+id);
+  @Delete(":id")
+  remove(@Param("id") id: string) {
+    return this.eventHasAbilityService.remove(+id)
   }
 }

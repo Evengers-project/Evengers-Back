@@ -1,10 +1,30 @@
 import { Injectable } from "@nestjs/common"
-import { CreateEventhasabilityDto } from "./dto/create-eventhasability.dto"
+import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
+import { PrismaService } from "prisma/prisma.service"
 
 @Injectable()
 export class EventhasabilityService {
-  create(createEventhasabilityDto: CreateEventhasabilityDto) {
-    return "This action adds a new eventhasability"
+  constructor(private readonly prisma: PrismaService) {}
+  async create(createEventHasAbilityDto: CreateEventHasAbilityDto) {
+    try {
+      const { eventId, abilityId } = createEventHasAbilityDto
+      await this.prisma.eventHasAbility.createMany({
+        data: abilityId.map((id) => ({
+          eventId,
+          abilityId: id,
+        })),
+        skipDuplicates: true,
+      })
+    } catch (error) {}
+  }
+
+  async findAbilitiesExist(abilityIds: number[]): Promise<boolean> {
+    const count = await this.prisma.ability.count({
+      where: {
+        id: { in: abilityIds },
+      },
+    })
+    return count === abilityIds.length
   }
 
   findAll() {
