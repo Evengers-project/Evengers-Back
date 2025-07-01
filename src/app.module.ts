@@ -20,6 +20,7 @@ import { NotificationController } from "./notification/notification.controller"
 import { NotificationModule } from "./notification/notification.module"
 import { UserhasnotificationModule } from "./userhasnotification/userhasnotification.module"
 import { UserhaseventandhabilityModule } from "./userhaseventandhability/userhaseventandhability.module"
+import { EventhasabilityModule } from './eventhasability/eventhasability.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { UserhaseventandhabilityModule } from "./userhaseventandhability/userhas
     NotificationModule,
     UserhasnotificationModule,
     UserhaseventandhabilityModule,
+    EventhasabilityModule,
   ],
   controllers: [NotificationController],
   providers: [
