@@ -1,17 +1,31 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post } from "@nestjs/common"
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  InternalServerErrorException,
+  Param,
+  ParseIntPipe,
+  Post,
+} from "@nestjs/common"
 import { EventService } from "./event.service"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
-import { EventHasAbilityDto } from "src/eventhasability/dto/EventHasAbilityDto"
 import { UserHasEventAndAbilityDto } from "src/userhaseventandhability/dto/UserHasEventAndAbilityDto"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { UserhaseventandhabilityService } from "src/userhaseventandhability/userhaseventandhability.service"
+import { UserhaseventService } from "src/userhasevent/userhasevent.service"
+import { CreateEventWithOrganizerDto } from "./dto.ts/CreateEventWithOrganizerDto"
 
 @Controller("event")
 export class EventController {
   constructor(
     private readonly eventService: EventService,
-    private readonly eventHasAbility: EventhasabilityService,
-    private readonly userHasEventAndAbility: UserhaseventandhabilityService
+    private readonly eventHasAbilityService: EventhasabilityService,
+    private readonly userHasEventAndAbilityService: UserhaseventandhabilityService,
+    private readonly userHasEventService: UserhaseventService,
   ) {}
 
   //GET
@@ -32,26 +46,36 @@ export class EventController {
 
   //POST
   @Post("create")
-  async create(@Body() body: CreateEventDto): Promise<void> {
+  async create(@Body() body: CreateEventWithOrganizerDto): Promise<void> {
     //Vérif qu'un évènement avec le meme nom n'existe pas déjà
-    const foundEvent = await this.eventService.findByName(body.name)
-    if (foundEvent.success) throw new ConflictException(`Event ${body.name} already exist`)
+    const foundEvent = await this.eventService.findByName(body.event.name)
+    if (foundEvent.success) throw new ConflictException(`Event ${body.event.name} already exist`)
 
     //Ajout de l'évènement
-    const eventCreate = await this.eventService.create(body)
+    const eventCreate = await this.eventService.create(body.event)
     if (!eventCreate.success) throw new Error()
+
+    //Ajout de l'organisateur en base
+    const addOrganizer = await this.userHasEventService.create(body.organizer)
+    if (!addOrganizer.success) throw new Error()
   }
 
   @Post(":id/assignment/publish")
-  async publishEvent(@Body() abilities: EventHasAbilityDto, @Body() userAssignment: UserHasEventAndAbilityDto) {
-    const addAbilities = this.eventHasAbility.create(abilities)
-    const addUserInAbilities = this.userHasEventAndAbility.create(userAssignment)
-    
+  async publishEvent(@Body() userAssignment: UserHasEventAndAbilityDto): Promise<void> {
+    const abilities = { eventId: userAssignment.eventId, abilityId: userAssignment.abilityId }
+    const addAbilities = await this.eventHasAbilityService.create(abilities)
+    if (!addAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+    const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
+    if (!addUserInAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+    await this.eventService.updatePublished(abilities.eventId)
   }
 
   @Post(":id/assignment/save")
-   async saveEvent() {
-    
+  async saveEvent(@Body() userAssignment: UserHasEventAndAbilityDto): Promise<void> {
+    const abilities = { eventId: userAssignment.eventId, abilityId: userAssignment.abilityId }
+    const addAbilities = await this.eventHasAbilityService.create(abilities)
+    if (!addAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
+    const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
+    if (!addUserInAbilities.success) throw new InternalServerErrorException("Une erreur est survenue")
   }
-
 }
