@@ -1,4 +1,4 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, Post } from "@nestjs/common"
+import { BadRequestException, Body, ConflictException, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 
@@ -13,6 +13,13 @@ export class EventController {
     const events = await this.eventService.findAll()
     if (!events.success) throw new BadRequestException()
     return events.data
+  }
+
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Event> {
+    const notifs = await this.eventService.findById(id)
+    if (!notifs.success) throw new HttpException(`No notif with id ${id}`, HttpStatus.NOT_FOUND)
+    return notifs.data
   }
 
   //POST
