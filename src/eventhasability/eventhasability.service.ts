@@ -23,7 +23,7 @@ export class EventhasabilityService {
     }
   }
 
-  async remove(data: RemoveEventHasAbilityDto) {
+  async remove(data: RemoveEventHasAbilityDto): Promise<ResponseObject> {
     try {
       await this.prisma.eventHasAbility.delete({
         where: {
