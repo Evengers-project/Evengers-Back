@@ -25,11 +25,6 @@ export class TypeController {
   async create(@Body() dto: CreateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
 
-    if (!result.success) {
-      if (result.message === "TYPE_NAME_UNIQUE") {
-        throw new ConflictException("Un type avec ce nom existe déjà")
-      }
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }

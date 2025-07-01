@@ -125,7 +125,7 @@ model User {
 
 model Association {
   id                  Int                  @id @default(autoincrement())
-  name                String               @db.VarChar(100)
+  name                String               @unique @db.VarChar(100)
   foundingDate        DateTime
   email               String               @db.VarChar(255)
   phone               String               @db.VarChar(20)
