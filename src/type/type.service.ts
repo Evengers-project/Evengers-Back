@@ -1,9 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateRoleDto } from "src/role/dto/CreateRoleDto"
 import { ResponseObject } from "src/user/types"
 import { CreateTypeDto } from "./dto/CreateTypeDto"
-import { Prisma } from "@prisma/client"
 
 @Injectable()
 export class TypeService {
