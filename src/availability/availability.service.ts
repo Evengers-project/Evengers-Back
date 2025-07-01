@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import { CreateAvailabilityDtoPayload } from "./dto/create-availability.dto"
-import { UpdateAvailabilityDto } from "./dto/update-availability.dto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { CreateAvailabilityDtoPayload } from "./dto/CreateAvailability.dto"
 
 @Injectable()
 export class AvailabilityService {
@@ -29,9 +28,9 @@ export class AvailabilityService {
     }
   }
 
-  update(id: number, updateAvailabilityDto: UpdateAvailabilityDto) {
-    return `This action updates a #${id} availability`
-  }
+  // update(id: number, updateAvailabilityDto: UpdateAvailabilityDto) {
+  //   return `This action updates a #${id} availability`
+  // }
 
   async remove(id: number): Promise<ResponseObject> {
     try {

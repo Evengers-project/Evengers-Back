@@ -1,7 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Req, ParseIntPipe } from "@nestjs/common"
 import { AvailabilityService } from "./availability.service"
-import { CreateAvailabilityDto, CreateAvailabilityDtoPayload } from "./dto/create-availability.dto"
-import { UpdateAvailabilityDto } from "./dto/update-availability.dto"
+import { CreateAvailabilityDto, CreateAvailabilityDtoPayload } from "./dto/CreateAvailability.dto"
 import { RequestWithPayload } from "src/auth/types"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
@@ -29,10 +28,10 @@ export class AvailabilityController {
     return this.availabilityService.findOne(id)
   }
 
-  @Patch(":id")
-  update(@Param("id") id: string, @Body() updateAvailabilityDto: UpdateAvailabilityDto) {
-    return this.availabilityService.update(+id, updateAvailabilityDto)
-  }
+  // @Patch(":id")
+  // update(@Param("id") id: string, @Body() updateAvailabilityDto: UpdateAvailabilityDto) {
+  //   return this.availabilityService.update(+id, updateAvailabilityDto)
+  // }
 
   @Delete(":id")
   @CheckOwnership("findOne", AvailabilityService)

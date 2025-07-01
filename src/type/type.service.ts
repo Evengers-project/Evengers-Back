@@ -1,17 +1,24 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateRoleDto } from "src/role/dto/CreateRoleDto"
 import { ResponseObject } from "src/user/types"
 import { CreateTypeDto } from "./dto/CreateTypeDto"
-import { Prisma } from "@prisma/client"
 
 @Injectable()
 export class TypeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findOne(id: number): Promise<ResponseObject> {
+  async findById(id: number): Promise<ResponseObject> {
     try {
       const type = await this.prisma.type.findUniqueOrThrow({ where: { id } })
+      return { success: true, data: type }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async findAll(): Promise<ResponseObject> {
+    try {
+      const type = await this.prisma.type.findMany()
       return { success: true, data: type }
     } catch (error) {
       return { success: false, message: error.message }
@@ -25,14 +32,6 @@ export class TypeService {
           name: dto.name,
         },
       })
-      return { success: true, data: type }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-  async findAll(): Promise<ResponseObject> {
-    try {
-      const type = await this.prisma.type.findMany()
       return { success: true, data: type }
     } catch (error) {
       return { success: false, message: error.message }
