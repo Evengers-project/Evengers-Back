@@ -1,11 +1,15 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Query } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Ability, Association, Profile, User } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
-import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { CreateProfileDto, CreateProfileDtoPayload } from "./dto/CreateProfileDto"
+import { RequestWithPayload } from "src/auth/types"
+import { ResponseObject } from "src/user/types"
+import { AddressService } from "src/address/address.service"
+import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 import { AbilityService } from "src/ability/ability.service"
 import { UserService } from "src/user/user.service"
 
@@ -14,10 +18,24 @@ export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
     private readonly userHasAbilityService: UserhasabilityService,
+    private readonly addressService: AddressService,
     private readonly userHasAssociationService: UserhasassociationService,
     private readonly abilityService: AbilityService,
     private readonly userService: UserService,
   ) {}
+
+  @Post()
+  @RoleLevel(20)
+  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
+    const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
+    const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
+    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
+      ...new_data,
+      userId: req.user.sub,
+      addressId: dataAddress.data.id,
+    }
+    return await this.profileService.create(data)
+  }
 
   @Get()
   async findAll(): Promise<Profile[]> {
@@ -25,14 +43,6 @@ export class ProfileController {
     if (!profiles.success) throw new BadRequestException()
     return profiles.data
   }
-
-  // @Get(":id")
-  // async findByUserId(@Param("id") id: string): Promise<Profile> {
-  //   if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
-  //   const profile = await this.profileService.findByUserId(Number(id))
-  //   if (!profile.data) throw new NotFoundException(`User with id ${id} doesn't exist`)
-  //   return profile.data
-  // }
 
   @Get("available")
   async findAvailableUsersByEventIdAndAbilityId(
