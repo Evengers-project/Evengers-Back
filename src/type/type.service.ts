@@ -7,7 +7,7 @@ import { CreateTypeDto } from "./dto/CreateTypeDto"
 export class TypeService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findOne(id: number): Promise<ResponseObject> {
+  async findById(id: number): Promise<ResponseObject> {
     try {
       const type = await this.prisma.type.findUniqueOrThrow({ where: { id } })
       return { success: true, data: type }

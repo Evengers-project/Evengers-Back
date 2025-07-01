@@ -16,6 +16,15 @@ export class AssociationService {
     }
   }
 
+  async findAll(): Promise<ResponseObject> {
+    try {
+      const association = await this.prisma.association.findMany()
+      return { success: true, data: association }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
   async create(dto: CreateAssociationDto): Promise<ResponseObject> {
     try {
       const association = await this.prisma.association.create({
@@ -28,14 +37,6 @@ export class AssociationService {
           addressId: dto.addressId,
         },
       })
-      return { success: true, data: association }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-  async findAll(): Promise<ResponseObject> {
-    try {
-      const association = await this.prisma.association.findMany()
       return { success: true, data: association }
     } catch (error) {
       return { success: false, message: error.message }

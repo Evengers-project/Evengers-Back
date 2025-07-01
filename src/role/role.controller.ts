@@ -18,7 +18,7 @@ export class RoleController {
 
   @Get("/all")
   async getAll(): Promise<{ roles: Role[] }> {
-    return { roles: await this.roleService.getAll() }
+    return { roles: await this.roleService.findAll() }
   }
 
   @UseGuards(AuthGuard)
