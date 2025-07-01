@@ -13,7 +13,10 @@ import { AvailabilityModule } from "./availability/availability.module"
 import { RoleGuard } from "./auth/guard/role.guard"
 import { TypeModule } from "./type/type.module"
 import { AbilityModule } from "./ability/ability.module"
+import { AssociationModule } from './association/association.module';
+import { UserhasassociationModule } from './userhasassociation/userhasassociation.module';
 import { PresetModule } from "./preset/preset.module"
+import { UserhaseventandhabilityModule } from './userhaseventandhability/userhaseventandhability.module';
 
 @Module({
   imports: [
@@ -28,7 +31,10 @@ import { PresetModule } from "./preset/preset.module"
     AvailabilityModule,
     TypeModule,
     AbilityModule,
+    AssociationModule,
+    UserhasassociationModule,
     PresetModule,
+    UserhaseventandhabilityModule,
   ],
   controllers: [],
   providers: [

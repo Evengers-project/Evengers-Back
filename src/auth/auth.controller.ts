@@ -23,7 +23,7 @@ export class AuthController {
   @Post("register")
   async register(@Body() body: UserDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
-    const foundUser = await this.userService.getByEmail(body.email)
+    const foundUser = await this.userService.findByEmail(body.email)
     if (foundUser.success) throw new ConflictException("Email already exists")
 
     // insertion du user
@@ -39,7 +39,7 @@ export class AuthController {
   @Post("login")
   async login(@Body() body: UserDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
-    const foundUser = await this.userService.getByEmail(body.email)
+    const foundUser = await this.userService.findByEmail(body.email)
     if (!foundUser.success) throw new BadRequestException("email doesn't exist")
     // verification que body.password = user.password
     const compare = await bcrypt.compare(body.password, foundUser.data.password)

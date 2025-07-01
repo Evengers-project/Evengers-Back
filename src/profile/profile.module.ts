@@ -2,11 +2,14 @@ import { Module } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { ProfileController } from "./profile.controller"
 import { UserhasabilityModule } from "src/userhasability/userhasability.module"
-import { AddressService } from "src/address/address.service"
+import { UserhasassociationModule } from "src/userhasassociation/userhasassociation.module"
+import { EventModule } from "src/event/event.module"
+import { AbilityModule } from "src/ability/ability.module"
+import { UserModule } from "src/user/user.module"
 
 @Module({
-  imports: [UserhasabilityModule],
-  providers: [ProfileService, AddressService],
+  imports: [UserhasabilityModule, UserhasassociationModule, EventModule, AbilityModule, UserModule],
+  providers: [ProfileService],
   controllers: [ProfileController],
 })
 export class ProfileModule {}

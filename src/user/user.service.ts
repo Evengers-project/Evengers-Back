@@ -3,10 +3,13 @@ import { PrismaService } from "../../prisma/prisma.service"
 import { UserDto } from "./dto/UserDto"
 import * as bcrypt from "bcrypt"
 import { ResponseObject } from "./types"
+import { EventService } from "src/event/event.service"
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+  ) {}
 
   async create(data: UserDto): Promise<ResponseObject> {
     try {
@@ -26,7 +29,7 @@ export class UserService {
     //prismaMock.user.create()
   }
 
-  async getById(id: number): Promise<ResponseObject> {
+  async findById(id: number): Promise<ResponseObject> {
     try {
       const user = await this.prisma.user.findUniqueOrThrow({ where: { id } })
       return { success: true, data: user }
@@ -35,7 +38,7 @@ export class UserService {
     }
   }
 
-  async getByEmail(email: string): Promise<ResponseObject> {
+  async findByEmail(email: string): Promise<ResponseObject> {
     try {
       const user = await this.prisma.user.findUniqueOrThrow({
         where: { email },
@@ -48,4 +51,6 @@ export class UserService {
       return { success: false, message: error.message }
     }
   }
+
+  
 }

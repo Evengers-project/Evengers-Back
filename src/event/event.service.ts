@@ -25,6 +25,15 @@ export class EventService {
     }
   }
 
+  async findById(id: number): Promise<ResponseObject> {
+     try {
+      const event = await this.prisma.event.findUnique({ where: { id } })
+      return { success: true, data: event }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
   async create(data: CreateEventDto): Promise<ResponseObject> {
     try {
       const { typeId, addressId, ...new_data } = data

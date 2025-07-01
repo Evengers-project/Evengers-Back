@@ -3,6 +3,7 @@ import { EventController } from "./event.controller"
 import { EventService } from "./event.service"
 
 @Module({
+  exports: [EventService],
   controllers: [EventController],
   providers: [EventService],
 })

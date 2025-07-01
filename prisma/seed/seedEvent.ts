@@ -7,8 +7,8 @@ export async function seedEvents() {
     update: {},
     create: {
       name: "Evenement numero uno",
-      startDate: new Date(),
-      endDate: new Date(),
+      startDate: new Date("2025-07-01"),
+      endDate: new Date("2025-07-01"),
       description: "Super premier évènement !!",
       peopleExpected: 400000,
       eventPicture: "Super image",
@@ -23,8 +23,8 @@ export async function seedEvents() {
     update: {},
     create: {
       name: "Evenement numero dos",
-      startDate: new Date(),
-      endDate: new Date(),
+      startDate: new Date("2025-07-05"),
+      endDate: new Date("2025-07-05"),
       description: "Super deuxieme évènement !!",
       peopleExpected: 20000,
       eventPicture: "Super image du 2eme event",
