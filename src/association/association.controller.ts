@@ -3,6 +3,7 @@ import { AssociationService } from "./association.service"
 import { ResponseObject } from "src/user/types"
 import { CreateAssociationDto } from "./dto/CreateAssociationDto"
 import { Public } from "src/utils/decorators/auth/public.decorator"
+import { Association } from "@prisma/client"
 
 @Controller("admin/association")
 //@UseGuards(RoleGuard)
@@ -11,7 +12,7 @@ export class AssociationController {
 
   @Public()
   @Get()
-  async findAll() {
+  async findAll(): Promise<Association[]> {
     const result: ResponseObject = await this.associationService.findAll()
     if (!result.success) throw new BadRequestException(result.message)
     return result.data
