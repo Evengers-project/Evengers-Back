@@ -1,6 +1,7 @@
 import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
+import { CreateAddressDto } from "src/address/dto/create-address.dto"
 
-export class CreateProfileDto {
+export class CreateProfileDto extends CreateAddressDto {
   @IsString()
   @IsNotEmpty()
   firstname: string
@@ -20,10 +21,6 @@ export class CreateProfileDto {
   @IsString()
   @IsOptional()
   profilePicture: string
-
-  @IsNumber()
-  @IsNotEmpty()
-  addressId: number
 }
 
 export class CreateProfileDtoPayload extends CreateProfileDto {

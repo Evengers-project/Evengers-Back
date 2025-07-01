@@ -27,9 +27,10 @@ export class ProfileController {
   @Post()
   @RoleLevel(20)
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
+    const { location, city, country, latitude, longitude, ...new_data } = createProfileDto
     //await this.addressService.
     const data: CreateProfileDtoPayload = {
-      ...createProfileDto,
+      ...new_data,
       userId: req.user.sub,
     }
     return await this.profileService.create(data)
@@ -41,14 +42,6 @@ export class ProfileController {
     if (!profiles.success) throw new BadRequestException()
     return profiles.data
   }
-
-  // @Get(":id")
-  // async findByUserId(@Param("id") id: string): Promise<Profile> {
-  //   if (isNaN(parseInt(id, 10))) throw new BadRequestException("invalid ID ")
-  //   const profile = await this.profileService.findByUserId(Number(id))
-  //   if (!profile.data) throw new NotFoundException(`User with id ${id} doesn't exist`)
-  //   return profile.data
-  // }
 
   @Get("available")
   async findAvailableUsersByEventIdAndAbilityId(
