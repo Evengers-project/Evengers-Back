@@ -18,8 +18,8 @@ export class TypeService {
 
   async findAll(): Promise<ResponseObject> {
     try {
-      const type = await this.prisma.type.findMany()
-      return { success: true, data: type }
+      const types = await this.prisma.type.findMany()
+      return { success: true, data: types }
     } catch (error) {
       return { success: false, message: error.message }
     }

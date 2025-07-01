@@ -17,9 +17,7 @@ export class PresetController {
   @Get()
   async findAll() {
     const result = await this.presetService.findAll()
-    if (!result.success) {
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
     return result.data
   }
 
