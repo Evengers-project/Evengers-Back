@@ -46,7 +46,7 @@ export class AuthController {
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.leve }
+    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.level }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
