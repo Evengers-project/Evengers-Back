@@ -11,7 +11,7 @@ export class EventhasabilityController {
     const { abilityId } = createEventHasAbilityDto
     const allAbilityExist = await this.eventHasAbilityService.findAbilitiesExist(abilityId)
     if (!allAbilityExist) throw new HttpException("Ability Not Found", HttpStatus.NOT_FOUND)
-    return this.eventHasAbilityService.create(createEventHasAbilityDto)
+    await this.eventHasAbilityService.create(createEventHasAbilityDto)
   }
 
   @Get()

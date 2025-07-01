@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common"
 import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
 import { PrismaService } from "prisma/prisma.service"
+import { ResponseObject } from "src/user/types"
 
 @Injectable()
 export class EventhasabilityService {
   constructor(private readonly prisma: PrismaService) {}
-  async create(createEventHasAbilityDto: CreateEventHasAbilityDto) {
+  async create(createEventHasAbilityDto: CreateEventHasAbilityDto): Promise<ResponseObject> {
     try {
       const { eventId, abilityId } = createEventHasAbilityDto
       await this.prisma.eventHasAbility.createMany({
@@ -15,7 +16,10 @@ export class EventhasabilityService {
         })),
         skipDuplicates: true,
       })
-    } catch (error) {}
+      return { success: true, message: "taches ajoutée à l'évènement" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
   }
 
   async findAbilitiesExist(abilityIds: number[]): Promise<boolean> {
