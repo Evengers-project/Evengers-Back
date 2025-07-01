@@ -40,6 +40,7 @@ import { UserhaseventandhabilityModule } from "./userhaseventandhability/userhas
     NotificationModule,
     UserhasnotificationModule,
     UserhaseventandhabilityModule,
+    AssociationModule,
   ],
   controllers: [NotificationController],
   providers: [
