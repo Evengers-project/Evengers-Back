@@ -34,13 +34,19 @@ export class AbilityService {
     }
   }
 
-  async create(dto: CreateAbilityDto): Promise<ResponseObject> {
+  async create(data: CreateAbilityDto): Promise<ResponseObject> {
     try {
-      const ability = await this.prisma.ability.create({
-        data: { name: dto.name },
-      })
+      await this.prisma.ability.create({ data })
+      return { success: true, message: "tâche créer" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 
-      return { success: true, data: ability }
+  async update(id: number, data: CreateAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.ability.update({ where: { id }, data })
+      return { success: true, message: "tâche modifiée" }
     } catch (error) {
       return { success: false, message: error.message }
     }

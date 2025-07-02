@@ -1,13 +1,12 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Post } from "@nestjs/common"
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
-import { AbilityService } from "src/ability/ability.service"
-import { Public } from "src/utils/decorators/auth/public.decorator"
 import { Preset } from "@prisma/client"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
-@Controller("admin/preset")
+@Controller("preset")
 export class PresetController {
   constructor(
     private readonly presetService: PresetService,
@@ -16,7 +15,7 @@ export class PresetController {
     private readonly eventhasabilityService: EventhasabilityService,
   ) {}
 
-  @Public()
+  @RoleLevel(99)
   @Get()
   async findAll(): Promise<Preset[]> {
     const result = await this.presetService.findAll()
@@ -24,7 +23,7 @@ export class PresetController {
     return result.data
   }
 
-  @Public()
+  @RoleLevel(99)
   @Post()
   async create(@Body() dto: CreatePresetDto): Promise<void> {
     // 1) Vérif que le Type existe

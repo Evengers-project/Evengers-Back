@@ -1,26 +1,22 @@
-import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Post, Type } from "@nestjs/common"
 import { ResponseObject } from "src/user/types"
 import { CreateTypeDto } from "./dto/CreateTypeDto"
 import { TypeService } from "./type.service"
-import { RoleGuard } from "src/auth/guard/role.guard"
-import { Public } from "src/utils/decorators/auth/public.decorator"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
-@Controller("admin/type")
-//@UseGuards(RoleGuard)
+@Controller("type")
 export class TypeController {
   constructor(private readonly typeService: TypeService) {}
 
-  @Public()
+  @RoleLevel(99)
   @Get()
-  async findAll() {
+  async findAll(): Promise<Type[]> {
     const result: ResponseObject = await this.typeService.findAll()
-    if (!result.success) {
-      throw new BadRequestException(result.message)
-    }
+    if (!result.success) throw new BadRequestException(result.message)
     return result.data
   }
 
-  @Public()
+  @RoleLevel(99)
   @Post()
   async create(@Body() dto: CreateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
