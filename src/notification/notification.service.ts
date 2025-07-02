@@ -15,13 +15,4 @@ export class NotificationService {
       return { success: false, message: error.message }
     }
   }
-
-  async findById(id: number): Promise<ResponseObject> {
-    try {
-      const notifs = await this.prisma.notification.findMany({ where: { id } })
-      return { success: true, data: notifs }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
 }
