@@ -48,37 +48,40 @@ export class UserhasabilityService {
     }
   }
 
-  // async updateIsChoosen(userId: number, abilityId: number): Promise<ResponseObject> {
-  //   try {
-  //     const ability = await this.prisma.userHasAbility.findUnique({
-  //       where: {
-  //         userId_abilityId: {
-  //           userId,
-  //           abilityId,
-  //         },
-  //       },
-  //       select: {
-  //         isChoosen: true,
-  //       },
-  //     })
-  //     if (!ability) {
-  //       return { success: false, message: "Relation introuvable" }
-  //     }
+  async updateManyIsChoosenByUser(userId: number, isChoosen: boolean): Promise<ResponseObject> {
+    try {
+      await this.prisma.userHasAbility.updateMany({
+        where: { userId },
+        data: { isChoosen },
+      })
+      return { success: true }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 
-  //     const updateAbility = await this.prisma.userHasAbility.update({
-  //       where: {
-  //         userId_abilityId: {
-  //           userId,
-  //           abilityId,
-  //         },
-  //       },
-  //       data: {
-  //         isChoosen: true,
-  //       },
-  //     })
-  //     return { success: true }
-  //   } catch (error) {
-  //     return { success: false, message: error.message }
-  //   }
-  // }
+  async upsert(data: CreateUserHasAbilityDto): Promise<ResponseObject> {
+    try {
+      const response = await this.prisma.userHasAbility.upsert({
+        where: {
+          userId_abilityId: {
+            userId: data.userId,
+            abilityId: data.abilityId,
+          },
+        },
+        update: {
+          isChoosen: data.isChoosen,
+        },
+        create: {
+          userId: data.userId,
+          abilityId: data.abilityId,
+          averageScore: data.averageScore,
+          isChoosen: data.isChoosen,
+        },
+      })
+      return { success: true }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 }

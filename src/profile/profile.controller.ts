@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Association, Profile, User } from "@prisma/client"
+import { Ability, Association, Profile, User, UserHasAbility } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
@@ -12,6 +12,8 @@ import { AddressService } from "src/address/address.service"
 import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 import { AbilityService } from "src/ability/ability.service"
 import { UserService } from "src/user/user.service"
+import { CreateUserHasAbilityDto } from "src/userhasability/dto/CreateUserHasAbilityDto"
+import { Public } from "@prisma/client/runtime/library"
 
 @Controller("profile")
 export class ProfileController {
@@ -75,7 +77,7 @@ export class ProfileController {
     const profile = await this.profileService.findByUserId(Number(userId))
 
     const choosenAbilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
- 
+
     const associations = await this.userHasAssociationService.findByUserId(Number(userId))
 
     return {
@@ -114,13 +116,24 @@ export class ProfileController {
   }
 
   @Put(":id/abilities")
-  async updateAbilities(@Param("id", ParseIntPipe) userId: number) {
-    // le body sera un tableau de 1 à 3 ability
+  async updateAbilities(@Param("id", ParseIntPipe) userId: number, @Body() abilityIds: number[]): Promise<void> {
+    if (abilityIds.length < 1 || abilityIds.length > 3) {
+      throw new BadRequestException("You must select between 1 and 3 abilities")
+    }
 
-    //  Pour chaque ability vérifier :
-    //  Si l'ability est dans userhasAbility on update isChoosen à true
-    const userHasAbility = await this.abilityService.finAllAbilitiesWithAverageScoreByUserId(Number(userId))
+    // Mettre toutes les ability à isChoosen=false
+    await this.userHasAbilityService.updateManyIsChoosenByUser(userId, false)
 
-    // Si l'ability n'est pas dans userhasAbility on créer une ligne dans userHasAbility
+    // Pour chaque abilityId choisi, faire un upsert (create ou update)
+    await Promise.all(
+      abilityIds.map(async (abilityId: number) => {
+        await this.userHasAbilityService.upsert({
+          userId,
+          abilityId,
+          averageScore: 0,
+          isChoosen: true,
+        })
+      }),
+    )
   }
 }
