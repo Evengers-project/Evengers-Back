@@ -1,16 +1,4 @@
-import {
-  BadRequestException,
-  Body,
-  ConflictException,
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Param,
-  ParseIntPipe,
-  Post,
-  Req,
-} from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post, Req } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { UserHasEventAndAbilityService } from "src/userhaseventandability/userhaseventandability.service"
@@ -77,7 +65,6 @@ export class EventController {
     if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
 
     const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
-    console.log("🚀 ~ EventController ~ saveEvent ~ addUserInAbilities:", addUserInAbilities)
     if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
   }
 }
