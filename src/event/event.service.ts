@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
+import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 
 @Injectable()
 export class EventService {
@@ -59,6 +60,18 @@ export class EventService {
         },
       })
       return { success: true }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async update(id: number, data: UpdateEventDto): Promise<ResponseObject> {
+    try {
+      const eventUpdated = await this.prisma.event.update({
+        where: { id },
+        data,
+      })
+      return { success: true, data: eventUpdated }
     } catch (error) {
       return { success: false, message: error.message }
     }
