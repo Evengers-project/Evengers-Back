@@ -1,10 +1,22 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
+import { CreateUserHasAbilityDto } from "./dto/CreateUserHasAbilityDto"
 
 @Injectable()
 export class UserhasabilityService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async create(data: CreateUserHasAbilityDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.userHasAbility.create({
+        data,
+      })
+      return { success: true }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 
   async findByUserId(userId: number, isChoosenAbility?: boolean): Promise<ResponseObject> {
     try {
@@ -29,19 +41,6 @@ export class UserhasabilityService {
           },
         },
         select: { userId: true, abilityId: true, averageScore: true },
-      })
-      return { success: true, data: abilities }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-
-  async findAllAbilitiesWithAverageScore(userId: number): Promise<ResponseObject> {
-    try {
-      const allAbilities = await this.prisma.ability.findMany()
-      const abilities = await this.prisma.userHasAbility.findMany({
-        where: { userId },
-        //select: { userId: true, abilityId: true, averageScore: true },
       })
       return { success: true, data: abilities }
     } catch (error) {

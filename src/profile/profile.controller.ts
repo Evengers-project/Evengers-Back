@@ -74,13 +74,13 @@ export class ProfileController {
     }
     const profile = await this.profileService.findByUserId(Number(userId))
 
-    const abilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
-
+    const choosenAbilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
+ 
     const associations = await this.userHasAssociationService.findByUserId(Number(userId))
 
     return {
       ...profile.data,
-      abilities: abilities.data,
+      abilities: choosenAbilities.data,
       associations: associations.data,
     }
   }
@@ -107,29 +107,20 @@ export class ProfileController {
   }
 
   @Get(":id/abilities")
-  async findAllAbilities(@Param("id", ParseIntPipe) userId: number, @Query("isChoosen") isChoosen: string) {
-    const allAbilities = await this.abilityService.findAll() // toutes les ability
-    const choosenAbilities = await this.userHasAbilityService.findByUserId(userId, true) // les ability choisies
-    
-    const allUserHasAbilities = await this.userHasAbilityService.findAllAbilitiesWithAverageScore(userId) // toutes les ability qui sont dans la table userHasAbility
-
-    if (isChoosen === "true") {
-      return choosenAbilities.data
-      
-    } else if (isChoosen === "false") {
-      // Set des ids des compétences choisies pour viter les doublons
-      const chosenIds = new Set(choosenAbilities.data.map((ua: { ability: { id: number } }) => ua.ability.id))
-      
-      //const notChoosenIds = new Set()
-      
-      // retourne toutes les abilities sauf celles choisies
-      return allUserHasAbilities.data.filter((a: { abilityId: number }) => !chosenIds.has(a.abilityId))
-    } else {
-      throw new BadRequestException("Query isChoosen n'est pas défini")
-    }
+  async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: string) {
+    const allAbilities = await this.abilityService.finAllAbilitiesWithAverageScoreByUserId(Number(userId))
+    const sortedAbilities = allAbilities.data.sort((a: { averageScore: number }, b: { averageScore: number }) => b.averageScore - a.averageScore)
+    return sortedAbilities
   }
 
   @Put(":id/abilities")
-  async updateAbilities(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto) {}
-  // le body sera un tableau
+  async updateAbilities(@Param("id", ParseIntPipe) userId: number) {
+    // le body sera un tableau de 1 à 3 ability
+
+    //  Pour chaque ability vérifier :
+    //  Si l'ability est dans userhasAbility on update isChoosen à true
+    const userHasAbility = await this.abilityService.finAllAbilitiesWithAverageScoreByUserId(Number(userId))
+
+    // Si l'ability n'est pas dans userhasAbility on créer une ligne dans userHasAbility
+  }
 }
