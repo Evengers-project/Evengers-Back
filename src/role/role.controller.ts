@@ -1,28 +1,24 @@
-import { BadRequestException, Body, Controller, Get, Post, UseGuards } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Post } from "@nestjs/common"
 import { RoleService } from "./role.service"
 import { CreateRoleDto } from "./dto/CreateRoleDto"
-import { AuthGuard } from "src/auth/guard/auth.guard"
-import { UpdateRoleDto } from "./dto/UpdateRoleDto"
-import { Public } from "src/utils/decorators/auth/public.decorator"
 import { ResponseObject } from "src/user/types"
 import { Role } from "@prisma/client"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
-@Controller("admin/role")
+@Controller("role")
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
-  @Public()
+  @RoleLevel(99)
   @Get()
-  //@UseGuards(AuthGuard)
   async findAll(): Promise<Role[]> {
     const result = await this.roleService.findAll()
     if (!result.success) throw new BadRequestException(result.message)
     return result.data
   }
 
-  @Public()
+  @RoleLevel(99)
   @Post()
-  //@UseGuards(AuthGuard)
   async create(@Body() dto: CreateRoleDto): Promise<void> {
     const result: ResponseObject = await this.roleService.create(dto)
     if (!result.success) throw new BadRequestException(result.message)
