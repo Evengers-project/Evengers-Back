@@ -4,6 +4,7 @@ import { CreateAbilityDto } from "./dto/CreateAbilityDto"
 import { ResponseObject } from "src/user/types"
 import { Ability } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 
 @Controller("ability")
 export class AbilityController {
@@ -25,6 +26,7 @@ export class AbilityController {
   }
 
   @RoleLevel(99)
+  @CheckOwnership("findOne", AbilityService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: CreateAbilityDto): Promise<void> {
     const result: ResponseObject = await this.abilityService.update(id, body)

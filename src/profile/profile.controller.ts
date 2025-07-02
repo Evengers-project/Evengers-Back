@@ -65,7 +65,6 @@ export class ProfileController {
     }
   }
 
-  @RoleLevel(21)
   @Get(":id")
   async findByUserId(
     @Param("id", ParseIntPipe) userId: number,
