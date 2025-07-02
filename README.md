@@ -42,6 +42,11 @@ Set DATABASE_URL with your database url
 
 ```bash
 DATABASE_URL="mysql://user:user@localhost:0000/table_name"
+
+## seed data
+```bash
+$ npx prisma db seed
+```
 ```
 
 

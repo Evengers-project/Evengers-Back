@@ -1,0 +1,23 @@
+import { Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post } from "@nestjs/common"
+import { UserhasNotificationService } from "src/userhasnotification/userhasnotification.service"
+import { createNotificationDto } from "./dto/createNotification.dto"
+import { NotificationService } from "./notification.service"
+
+@Controller("notification")
+export class NotificationController {
+  constructor(
+    private readonly userHasNotificationService: UserhasNotificationService,
+    private readonly notificationService: NotificationService,
+  ) {}
+
+  @Post()
+  async create(@Body() body: createNotificationDto): Promise<void> {
+    await this.notificationService.create(body)
+  }
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Notification[]> {
+    const notifs = await this.userHasNotificationService.findByUserId(id)
+    if (!notifs.success) throw new HttpException(`No notif with id ${id}`, HttpStatus.NOT_FOUND)
+    return notifs.data
+  }
+}
