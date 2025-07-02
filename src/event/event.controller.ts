@@ -85,7 +85,6 @@ export class EventController {
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
     const eventUpdated = await this.eventService.update(id, body)
-    if (!eventUpdated.data) throw new NotFoundException(`Event with id ${id} doesn't exist`)
     if (!eventUpdated.success) throw new BadRequestException()
   }
 }
