@@ -1,4 +1,4 @@
-import { IsBoolean, IsDate, IsDateString, IsNotEmpty, IsNumber, IsString } from "class-validator"
+import { IsBoolean, IsDateString, IsNotEmpty, IsNumber, IsString } from "class-validator"
 
 export class CreateEventDto {
   @IsString()

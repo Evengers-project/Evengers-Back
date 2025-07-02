@@ -4,7 +4,7 @@ import { ResponseObject } from "src/user/types"
 import { CreateUserHasEventAndAbilityDto } from "./dto/CreateUserHasEventAndAbilityDto"
 
 @Injectable()
-export class UserhaseventandhabilityService {
+export class UserHasEventAndAbilityService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findScoreByUserAndAbility(userId: number, abilityId: number): Promise<ResponseObject> {
@@ -67,6 +67,15 @@ export class UserhaseventandhabilityService {
         skipDuplicates: true,
       })
       return { success: true, message: "User added successfully" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async findAllbyId(userId: number): Promise<ResponseObject> {
+    try {
+      const userHasEventAndAbility = await this.prisma.userHasEventAndAbility.findMany({ where: { userId } })
+      return { success: true, data: userHasEventAndAbility }
     } catch (error) {
       return { success: false, message: error.message }
     }

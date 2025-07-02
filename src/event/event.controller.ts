@@ -9,21 +9,23 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Req,
 } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
-import { UserhaseventandhabilityService } from "src/userhaseventandhability/userhaseventandhability.service"
-import { UserhaseventService } from "src/userhasevent/userhasevent.service"
-import { CreateEventWithOrganizerDto } from "./dto.ts/CreateEventWithOrganizerDto"
-import { CreateUserHasEventAndAbilityDto } from "src/userhaseventandhability/dto/CreateUserHasEventAndAbilityDto"
+import { UserHasEventAndAbilityService } from "src/userhaseventandability/userhaseventandability.service"
+import { UserHasEventService } from "src/userhasevent/userhasevent.service"
+import { CreateUserHasEventAndAbilityDto } from "src/userhaseventandability/dto/CreateUserHasEventAndAbilityDto"
+import { CreateEventDto } from "./dto.ts/CreateEventDto"
+import { RequestWithPayload } from "src/auth/types"
 
 @Controller("event")
 export class EventController {
   constructor(
     private readonly eventService: EventService,
     private readonly eventHasAbilityService: EventhasabilityService,
-    private readonly userHasEventAndAbilityService: UserhaseventandhabilityService,
-    private readonly userHasEventService: UserhaseventService,
+    private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
+    private readonly userHasEventService: UserHasEventService,
   ) {}
 
   //GET
@@ -44,17 +46,12 @@ export class EventController {
 
   //POST
   @Post("create")
-  async create(@Body() body: CreateEventWithOrganizerDto): Promise<void> {
-    //Vérif qu'un évènement avec le meme nom n'existe pas déjà
-    const foundEvent = await this.eventService.findByName(body.event.name)
-    if (foundEvent.success) throw new ConflictException(`Event ${body.event.name} already exist`)
-
+  async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
     //Ajout de l'évènement
-    const eventCreate = await this.eventService.create(body.event)
+    const eventCreate = await this.eventService.create(body)
     if (!eventCreate.success) throw new Error()
-
     //Ajout de l'organisateur en base
-    const addOrganizer = await this.userHasEventService.create(body.organizer)
+    const addOrganizer = await this.userHasEventService.create({ eventId: eventCreate.data.id, userId: req.user.sub })
     if (!addOrganizer.success) throw new Error()
   }
 
@@ -80,6 +77,7 @@ export class EventController {
     if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
 
     const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
+    console.log("🚀 ~ EventController ~ saveEvent ~ addUserInAbilities:", addUserInAbilities)
     if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
   }
 }

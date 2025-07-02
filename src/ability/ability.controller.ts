@@ -6,7 +6,7 @@ import { ResponseObject } from "src/user/types"
 import { Ability } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
-@Controller("admin/ability")
+@Controller("ability")
 export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
@@ -15,7 +15,6 @@ export class AbilityController {
   async findAll(): Promise<Ability[]> {
     const result: ResponseObject = await this.abilityService.findAll()
     if (!result.success) throw new BadRequestException(result.message)
-
     return result.data
   }
 
