@@ -1,4 +1,17 @@
-import { BadRequestException, Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Patch, Post, Req } from "@nestjs/common"
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Req,
+} from "@nestjs/common"
 import { EventService } from "./event.service"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { UserHasEventAndAbilityService } from "src/userhaseventandability/userhaseventandability.service"
@@ -72,6 +85,7 @@ export class EventController {
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
     const eventUpdated = await this.eventService.update(id, body)
-    if(!eventUpdated.success) throw new BadRequestException("Une erreur est survenue")
+    if (!eventUpdated.data) throw new NotFoundException(`Event with id ${id} doesn't exist`)
+    if (!eventUpdated.success) throw new BadRequestException()
   }
 }
