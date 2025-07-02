@@ -57,8 +57,7 @@ export class AbilityService {
       const allAbilitiesWithScore = await this.prisma.ability.findMany({
         include: {
           users: {
-            where: { userId, isChoosen: true },
-            //select: { averageScore: true, abilityId: true, isChoosen: true },
+            where: { userId },
           },
         },
       })
