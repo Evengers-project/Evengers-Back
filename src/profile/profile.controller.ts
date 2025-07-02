@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Query, Req } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Ability, Association, Profile, User } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
@@ -74,7 +74,7 @@ export class ProfileController {
     }
     const profile = await this.profileService.findByUserId(Number(userId))
 
-    const abilities = await this.userHasAbilityService.findByUserId(Number(userId))
+    const abilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
 
     const associations = await this.userHasAssociationService.findByUserId(Number(userId))
 
@@ -105,4 +105,31 @@ export class ProfileController {
     if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)
     await this.profileService.updateByUserId(Number(userId), body)
   }
+
+  @Get(":id/abilities")
+  async findAllAbilities(@Param("id", ParseIntPipe) userId: number, @Query("isChoosen") isChoosen: string) {
+    const allAbilities = await this.abilityService.findAll() // toutes les ability
+    const choosenAbilities = await this.userHasAbilityService.findByUserId(userId, true) // les ability choisies
+    
+    const allUserHasAbilities = await this.userHasAbilityService.findAllAbilitiesWithAverageScore(userId) // toutes les ability qui sont dans la table userHasAbility
+
+    if (isChoosen === "true") {
+      return choosenAbilities.data
+      
+    } else if (isChoosen === "false") {
+      // Set des ids des compétences choisies pour viter les doublons
+      const chosenIds = new Set(choosenAbilities.data.map((ua: { ability: { id: number } }) => ua.ability.id))
+      
+      //const notChoosenIds = new Set()
+      
+      // retourne toutes les abilities sauf celles choisies
+      return allUserHasAbilities.data.filter((a: { abilityId: number }) => !chosenIds.has(a.abilityId))
+    } else {
+      throw new BadRequestException("Query isChoosen n'est pas défini")
+    }
+  }
+
+  @Put(":id/abilities")
+  async updateAbilities(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto) {}
+  // le body sera un tableau
 }
