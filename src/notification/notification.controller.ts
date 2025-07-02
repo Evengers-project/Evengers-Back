@@ -14,8 +14,9 @@ export class NotificationController {
   async create(@Body() body: createNotificationDto): Promise<void> {
     await this.notificationService.create(body)
   }
+
   @Get(":id")
-  async findById(@Param("id", ParseIntPipe) id: number): Promise<Notification[]> {
+  async findAllByUserId(@Param("id", ParseIntPipe) id: number): Promise<Notification[]> {
     const notifs = await this.userHasNotificationService.findByUserId(id)
     if (!notifs.success) throw new HttpException(`No notif with id ${id}`, HttpStatus.NOT_FOUND)
     return notifs.data
