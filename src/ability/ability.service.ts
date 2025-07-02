@@ -51,4 +51,26 @@ export class AbilityService {
       return { success: false, message: error.message }
     }
   }
+
+  async finAllAbilitiesWithAverageScoreByUserId(userId: number): Promise<ResponseObject> {
+    try {
+      const allAbilitiesWithScore = await this.prisma.ability.findMany({
+        include: {
+          users: {
+            where: { userId },
+          },
+        },
+      })
+
+      const abilitiesWithScore = allAbilitiesWithScore.map((ability) => ({
+        ...ability,
+        averageScore: ability.users.length > 0 ? Number(ability.users[0].averageScore) : 0,
+        users: undefined, // enlève la propriété users
+      }))
+
+      return { success: true, data: abilitiesWithScore }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
 }

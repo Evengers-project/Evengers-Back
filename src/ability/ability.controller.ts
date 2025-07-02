@@ -1,6 +1,5 @@
 import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
 import { AbilityService } from "./ability.service"
-import { Public } from "src/utils/decorators/auth/public.decorator"
 import { CreateAbilityDto } from "./dto/CreateAbilityDto"
 import { ResponseObject } from "src/user/types"
 import { Ability } from "@prisma/client"
@@ -10,7 +9,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
-  @Public()
+  @RoleLevel(99)
   @Get()
   async findAll(): Promise<Ability[]> {
     const result: ResponseObject = await this.abilityService.findAll()
@@ -18,7 +17,7 @@ export class AbilityController {
     return result.data
   }
 
-  @Public()
+  @RoleLevel(99)
   @Post()
   async create(@Body() dto: CreateAbilityDto): Promise<void> {
     const result: ResponseObject = await this.abilityService.create(dto)

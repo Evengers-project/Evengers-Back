@@ -45,4 +45,11 @@ export async function seedAbilities() {
       name: "Videur",
     },
   })
+  await prisma.ability.upsert({
+    where: { id: 7 },
+    update: {},
+    create: {
+      name: "Animateur",
+    },
+  })
 }
