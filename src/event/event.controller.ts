@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, HttpException, HttpStatus, NotFoundException, Param, ParseIntPipe, Patch, Post, Req } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Patch, Post, Req } from "@nestjs/common"
 import { EventService } from "./event.service"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { UserHasEventAndAbilityService } from "src/userhaseventandability/userhaseventandability.service"
