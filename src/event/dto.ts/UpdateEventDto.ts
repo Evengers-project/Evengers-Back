@@ -3,35 +3,28 @@ import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-val
 export class UpdateEventDto {
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  name: string
+  name?: string
 
   @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  description: string
+  description?: string
 
   @IsOptional()
   @IsNumber()
-  @IsNotEmpty()
-  peopleExpected: number
+  peopleExpected?: number
 
   @IsOptional()
-  @IsNotEmpty()
-  eventPicture: string
+  eventPicture?: string
 
   @IsOptional()
   @IsBoolean()
-  @IsNotEmpty()
-  published: boolean
+  published?: boolean
 
   @IsOptional()
   @IsNumber()
-  @IsNotEmpty()
-  addressId: number
+  addressId?: number
 
   @IsOptional()
   @IsNumber()
-  @IsNotEmpty()
-  typeId: number
+  typeId?: number
 }

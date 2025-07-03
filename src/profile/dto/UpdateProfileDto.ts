@@ -3,25 +3,25 @@ import { IsDateString, IsNotEmpty, IsOptional, IsString } from "class-validator"
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
-  firstname: string
+  firstname?: string
 
   @IsOptional()
   @IsString()
-  lastname: string
+  lastname?: string
 
   @IsOptional()
   @IsDateString()
-  birthdate: Date //"1995-06-15T00:00:00Z"
+  birthdate?: Date //"1995-06-15T00:00:00Z"
 
   @IsOptional()
   @IsString()
-  phone: string
+  phone?: string
 
   @IsOptional()
   @IsString()
-  profilePicture: string
+  profilePicture?: string
 
   @IsOptional()
-  @IsNotEmpty()
-  addressId: number
+  @IsString()
+  addressId?: number
 }
