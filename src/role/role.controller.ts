@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Post } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
 import { RoleService } from "./role.service"
-import { CreateRoleDto } from "./dto/CreateRoleDto"
+import { CreateOrUpdateRoleDto } from "./dto/CreateOrUpdateRoleDto"
 import { ResponseObject } from "src/user/types"
 import { Role } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
@@ -19,15 +19,15 @@ export class RoleController {
 
   @RoleLevel(99)
   @Post()
-  async create(@Body() dto: CreateRoleDto): Promise<void> {
+  async create(@Body() dto: CreateOrUpdateRoleDto): Promise<void> {
     const result: ResponseObject = await this.roleService.create(dto)
     if (!result.success) throw new BadRequestException(result.message)
   }
 
-  // @UseGuards(AuthGuard)
-  // @Patch(":id")
-  // async update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateRoleDto): Promise<{ message: string }> {
-  //   const roleUpdated = await this.roleService.update(id, data)
-  //   return { message: "Role updated successfully" }
-  // }
+  @RoleLevel(99)
+  @Patch(":id")
+  async update(@Param("id", ParseIntPipe) id: number, @Body() dto: CreateOrUpdateRoleDto): Promise<void> {
+    const result: ResponseObject = await this.roleService.update(id, dto)
+    if (!result.success) throw new BadRequestException(result.message)
+  }
 }
