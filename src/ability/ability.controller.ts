@@ -10,7 +10,7 @@ import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decora
 export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
-  @RoleLevel(99)
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Ability[]> {
     const result: ResponseObject = await this.abilityService.findAll()
@@ -26,7 +26,6 @@ export class AbilityController {
   }
 
   @RoleLevel(99)
-  @CheckOwnership("findOne", AbilityService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: CreateAbilityDto): Promise<void> {
     const result: ResponseObject = await this.abilityService.update(id, body)

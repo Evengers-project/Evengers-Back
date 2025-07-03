@@ -28,10 +28,6 @@ export class AvailabilityService {
     }
   }
 
-  // update(id: number, updateAvailabilityDto: UpdateAvailabilityDto) {
-  //   return `This action updates a #${id} availability`
-  // }
-
   async remove(id: number): Promise<ResponseObject> {
     try {
       await this.prisma.availability.delete({ where: { id } })

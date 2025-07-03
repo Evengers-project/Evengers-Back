@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Association, Profile, User, UserHasAbility } from "@prisma/client"
+import { Ability, Association, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
@@ -12,8 +12,6 @@ import { AddressService } from "src/address/address.service"
 import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 import { AbilityService } from "src/ability/ability.service"
 import { UserService } from "src/user/user.service"
-import { CreateUserHasAbilityDto } from "src/userhasability/dto/CreateUserHasAbilityDto"
-import { Public } from "@prisma/client/runtime/library"
 
 @Controller("profile")
 export class ProfileController {
@@ -26,6 +24,7 @@ export class ProfileController {
     private readonly userService: UserService,
   ) {}
 
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Profile[]> {
     const profiles = await this.profileService.findAll()
@@ -33,6 +32,7 @@ export class ProfileController {
     return profiles.data
   }
 
+  @RoleLevel(70)
   @Get("available")
   async findAvailableUsersByEventIdAndAbilityId(
     @Query("eventId", ParseIntPipe) eventId: number,
@@ -65,6 +65,7 @@ export class ProfileController {
     }
   }
 
+  @RoleLevel(20)
   @Get(":id")
   async findByUserId(
     @Param("id", ParseIntPipe) userId: number,
@@ -86,8 +87,8 @@ export class ProfileController {
     }
   }
 
-  @Post()
   @RoleLevel(20)
+  @Post()
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
     const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
     const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
@@ -99,6 +100,7 @@ export class ProfileController {
     return await this.profileService.create(data)
   }
 
+  @RoleLevel(20)
   @CheckOwnership("findByUserId", ProfileService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
@@ -107,6 +109,7 @@ export class ProfileController {
     await this.profileService.updateByUserId(Number(userId), body)
   }
 
+  @RoleLevel(20)
   @Get(":id/abilities")
   async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: string) {
     const allAbilities = await this.abilityService.finAllAbilitiesWithAverageScoreByUserId(Number(userId))
@@ -114,6 +117,8 @@ export class ProfileController {
     return sortedAbilities
   }
 
+  @RoleLevel(20)
+  @CheckOwnership("findByUserId", ProfileService)
   @Put(":id/abilities")
   async updateAbilities(@Param("id", ParseIntPipe) userId: number, @Body() abilityIds: number[]): Promise<void> {
     if (abilityIds.length < 1 || abilityIds.length > 3) {

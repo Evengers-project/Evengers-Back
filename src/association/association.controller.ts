@@ -9,7 +9,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 export class AssociationController {
   constructor(private readonly associationService: AssociationService) {}
 
-  @RoleLevel(99)
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Association[]> {
     const result: ResponseObject = await this.associationService.findAll()
@@ -17,10 +17,13 @@ export class AssociationController {
     return result.data
   }
 
-  @RoleLevel(99)
+  @RoleLevel(99) //+ rôle référente de l'association = Rolelevel précis
   @Post()
   async create(@Body() dto: CreateAssociationDto): Promise<void> {
     const result: ResponseObject = await this.associationService.create(dto)
     if (!result.success) throw new BadRequestException(result.message)
   }
+
+  // @RoleLevel(99) + rôle référente de l'association = Rolelevel précis
+  // Update + delete
 }

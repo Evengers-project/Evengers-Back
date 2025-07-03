@@ -8,18 +8,20 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 export class AvailabilityController {
   constructor(private readonly availabilityService: AvailabilityService) {}
 
+  @RoleLevel(20)
   @Get(":id")
   async findOne(@Param("id", ParseIntPipe) id: number) {
     return this.availabilityService.findOne(id)
   }
 
+  @RoleLevel(20)
   @Get()
   findAll() {
     return this.availabilityService.findAll()
   }
 
-  @Post()
   @RoleLevel(20)
+  @Post()
   async create(@Body() createAvailabilityDto: CreateAvailabilityDto, @Req() req: RequestWithPayload): Promise<void> {
     const data: CreateAvailabilityDtoPayload = {
       ...createAvailabilityDto,
@@ -28,14 +30,9 @@ export class AvailabilityController {
     await this.availabilityService.create(data)
   }
 
-  // @Patch(":id")
-  // update(@Param("id") id: string, @Body() updateAvailabilityDto: UpdateAvailabilityDto) {
-  //   return this.availabilityService.update(+id, updateAvailabilityDto)
-  // }
-
-  @Delete(":id")
-  @CheckOwnership("findOne", AvailabilityService)
   @RoleLevel(20)
+  @CheckOwnership("findOne", AvailabilityService)
+  @Delete(":id")
   async remove(@Param("id", ParseIntPipe) id: number) {
     await this.availabilityService.remove(id)
   }
