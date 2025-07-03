@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
-import { CreateTypeDto } from "./dto/CreateTypeDto"
+import { CreateOrUpdateTypeDto } from "./dto/CreateOrUpdateTypeDto"
 
 @Injectable()
 export class TypeService {
@@ -25,13 +25,18 @@ export class TypeService {
     }
   }
 
-  async create(dto: CreateTypeDto): Promise<ResponseObject> {
+  async create(data: CreateOrUpdateTypeDto): Promise<ResponseObject> {
     try {
-      const type = await this.prisma.type.create({
-        data: {
-          name: dto.name,
-        },
-      })
+      await this.prisma.type.create({ data })
+      return { success: true, message: "Type crée" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+
+  async update(id: number, data: CreateOrUpdateTypeDto): Promise<ResponseObject> {
+    try {
+      const type = await this.prisma.type.update({ where: { id }, data })
       return { success: true, data: type }
     } catch (error) {
       return { success: false, message: error.message }

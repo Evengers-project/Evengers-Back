@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Post, Type } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Type } from "@nestjs/common"
 import { ResponseObject } from "src/user/types"
-import { CreateTypeDto } from "./dto/CreateTypeDto"
+import { CreateOrUpdateTypeDto } from "./dto/CreateOrUpdateTypeDto"
 import { TypeService } from "./type.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
@@ -18,8 +18,15 @@ export class TypeController {
 
   @RoleLevel(99)
   @Post()
-  async create(@Body() dto: CreateTypeDto): Promise<void> {
+  async create(@Body() dto: CreateOrUpdateTypeDto): Promise<void> {
     const result: ResponseObject = await this.typeService.create(dto)
+    if (!result.success) throw new BadRequestException(result.message)
+  }
+
+  @RoleLevel(99)
+  @Patch(":id")
+  async update(@Param("id", ParseIntPipe) id: number, @Body() dto: CreateOrUpdateTypeDto): Promise<void> {
+    const result: ResponseObject = await this.typeService.update(id, dto)
     if (!result.success) throw new BadRequestException(result.message)
   }
 }
