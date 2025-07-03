@@ -1,6 +1,6 @@
 import { IsInt, IsNotEmpty, IsString, MaxLength, Min } from "class-validator"
 
-export class CreateOrUpdateRoleDto {
+export class CreateRoleDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50, { message: "Le nom du rôle ne peut dépasser 50 caractères" })
