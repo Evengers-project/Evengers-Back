@@ -1,11 +1,13 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
+import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from "class-validator"
 
 export class UpdateRoleDto {
+  @IsOptional()
   @IsString()
-  @IsOptional()
-  name: string
+  @MaxLength(50, { message: "Le nom du rôle ne peut dépasser 50 caractères" })
+  name?: string
 
-  @IsNumber()
   @IsOptional()
-  level: number
+  @IsInt({ message: "Le niveau doit être un entier" })
+  @Min(0, { message: "Le niveau doit être au moins 0" })
+  level?: number
 }
