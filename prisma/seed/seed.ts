@@ -12,6 +12,7 @@ import { seedNotifications } from "./seedNotifications"
 import { seedUserHasNotification } from "./seedUserHasNotification"
 import { seedAvailabilities } from "./seedAvailabilities"
 import { seedUserHasAssociation } from "./seedUserHasAssociation"
+import { seedUserHasEvent } from "./seedUserHasEvent"
 
 const prisma = new PrismaClient()
 
@@ -56,6 +57,7 @@ async function main() {
   await seedUserHasAbility()
   await seedUserHasNotification()
   await seedAvailabilities()
+  await seedUserHasEvent()
 
   // les autres fonctions d'insert dans la BDD
 }
