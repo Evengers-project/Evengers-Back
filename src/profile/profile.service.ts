@@ -5,6 +5,7 @@ import { ResponseObject } from "src/user/types"
 import { Prisma } from "@prisma/client"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
 import { EventService } from "src/event/event.service"
+import { FilterProfileDto } from "src/event/dto.ts/FilterProfileDto"
 
 @Injectable()
 export class ProfileService {
@@ -13,9 +14,20 @@ export class ProfileService {
     private readonly eventService: EventService,
   ) {}
 
-  async findAll(): Promise<ResponseObject> {
+  async findAll(filter?: FilterProfileDto): Promise<ResponseObject> {
     try {
-      const profiles = await this.prisma.profile.findMany()
+      const profiles = await this.prisma.profile.findMany({
+        orderBy: {
+          lastname: filter?.orderBy,
+        },
+        where: {
+          user: {
+            roleId: {
+              in: filter?.role,
+            },
+          },
+        },
+      })
       return { success: true, data: profiles }
     } catch (error) {
       return { success: false, message: error.message }

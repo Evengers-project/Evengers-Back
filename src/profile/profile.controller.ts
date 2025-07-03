@@ -1,4 +1,19 @@
-import { BadRequestException, Body, Controller, Get, NotFoundException, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  ParseArrayPipe,
+  ParseEnumPipe,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Req,
+} from "@nestjs/common"
 import { ProfileService } from "./profile.service"
 import { Ability, Association, Profile } from "@prisma/client"
 import { UserhasabilityService } from "src/userhasability/userhasability.service"
@@ -12,6 +27,7 @@ import { AddressService } from "src/address/address.service"
 import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
 import { AbilityService } from "src/ability/ability.service"
 import { UserService } from "src/user/user.service"
+import { FilterProfileDto } from "src/event/dto.ts/FilterProfileDto"
 
 @Controller("profile")
 export class ProfileController {
@@ -26,8 +42,8 @@ export class ProfileController {
 
   @RoleLevel(20)
   @Get()
-  async findAll(): Promise<Profile[]> {
-    const profiles = await this.profileService.findAll()
+  async findAll(@Query() filter: FilterProfileDto): Promise<Profile[]> {
+    const profiles = await this.profileService.findAll(filter)
     if (!profiles.success) throw new BadRequestException()
     return profiles.data
   }
