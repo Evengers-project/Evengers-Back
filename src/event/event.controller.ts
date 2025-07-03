@@ -5,7 +5,6 @@ import {
   Get,
   HttpException,
   HttpStatus,
-  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,

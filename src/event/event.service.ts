@@ -17,6 +17,34 @@ export class EventService {
     }
   }
 
+  // async findAll(filter?: FilterEventDto): Promise<ResponseObject> {
+  //   try {
+  //     const events = await this.prisma.event.findMany({
+  //       orderBy: {
+  //         name: filter?.orderBy,
+  //       },
+  //       where: {
+  //         published: true,
+  //         type: {
+  //           id: filter?.type,
+  //         },
+  //         userHasEvents: {
+  //           some: {
+  //             userId: filter?.organizer,
+  //           },
+  //         },
+  //         startDate: { gte: filter?.startDate },
+  //         endDate: { lte: filter?.endDate },
+  //       },
+
+  //       include: { type: true, address: true },
+  //     })
+  //     return { success: true, data: events }
+  //   } catch (error) {
+  //     return { success: false, message: error.message }
+  //   }
+  // }
+
   async findByName(name: string): Promise<ResponseObject> {
     try {
       const event = await this.prisma.event.findFirstOrThrow({ where: { name } })
