@@ -37,7 +37,7 @@ export class AbilityService {
   async create(data: CreateOrUpdateAbilityDto): Promise<ResponseObject> {
     try {
       await this.prisma.ability.create({ data })
-      return { success: true, message: "tâche créer" }
+      return { success: true, message: "tâche créée" }
     } catch (error) {
       return { success: false, message: error.message }
     }
