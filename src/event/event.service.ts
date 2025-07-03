@@ -3,14 +3,31 @@ import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
+import { FilterEventDto } from "./dto.ts/FilterEventDto"
 
 @Injectable()
 export class EventService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(): Promise<ResponseObject> {
+  async findAll(filter?: FilterEventDto): Promise<ResponseObject> {
     try {
-      const events = await this.prisma.event.findMany({ include: { type: true, address: true } })
+      const events = await this.prisma.event.findMany({
+        orderBy: {
+          name: filter?.orderBy,
+        },
+        where: {
+          published: true,
+          typeId: filter?.type,
+          startDate: { gte: filter?.startDate },
+          endDate: { lte: filter?.endDate },
+          userHasEvents: {
+            some: {
+              userId: filter?.organizer,
+            },
+          },
+        },
+        include: { type: true, address: true },
+      })
       return { success: true, data: events }
     } catch (error) {
       return { success: false, message: error.message }

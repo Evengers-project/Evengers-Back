@@ -6,7 +6,7 @@ export async function seedEvents() {
     where: { id: 1 },
     update: {},
     create: {
-      name: "Evenement numero uno",
+      name: "Concert trop bien",
       startDate: new Date("2025-07-01"),
       endDate: new Date("2025-07-01"),
       description: "Super premier évènement !!",
@@ -22,7 +22,7 @@ export async function seedEvents() {
     where: { id: 2 },
     update: {},
     create: {
-      name: "Evenement numero dos",
+      name: "Match de foot trop bien",
       startDate: new Date("2025-07-05"),
       endDate: new Date("2025-07-05"),
       description: "Super deuxieme évènement !!",
@@ -31,6 +31,21 @@ export async function seedEvents() {
       published: false,
       addressId: 2,
       typeId: 2,
+    },
+  })
+  await prisma.event.upsert({
+    where: { id: 3 },
+    update: {},
+    create: {
+      name: "Super évènement artistique",
+      startDate: new Date("2025-07-05"),
+      endDate: new Date("2025-07-05"),
+      description: "Super troisième évènement !!",
+      peopleExpected: 20000,
+      eventPicture: "Super image du 3eme event",
+      published: true,
+      addressId: 2,
+      typeId: 1,
     },
   })
 }
