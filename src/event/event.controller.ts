@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Req,
 } from "@nestjs/common"
 import { EventService } from "./event.service"
@@ -21,6 +22,8 @@ import { RequestWithPayload } from "src/auth/types"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
+import { filter } from "rxjs"
+import { FilterEventDto } from "./dto.ts/FilterEventDto"
 
 @Controller("event")
 export class EventController {
@@ -33,9 +36,9 @@ export class EventController {
 
   @RoleLevel(20)
   @Get()
-  async findAll(): Promise<Event[]> {
-    //Va chercher tous les events
-    const events = await this.eventService.findAll()
+  async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
+    //Va chercher tous les events avec les filtres optionnels
+    const events = await this.eventService.findAll(filter)
     if (!events.success) throw new BadRequestException()
     return events.data
   }

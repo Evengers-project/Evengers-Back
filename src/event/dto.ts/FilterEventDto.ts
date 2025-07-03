@@ -1,4 +1,5 @@
-import { IsArray, IsDateString, IsIn, IsNumber, IsOptional } from "class-validator"
+import { Type } from "class-transformer"
+import { IsDateString, IsIn, IsInt, IsNumber, IsOptional } from "class-validator"
 
 export class FilterEventDto {
   @IsOptional()
@@ -6,11 +7,13 @@ export class FilterEventDto {
   orderBy?: "asc" | "desc"
 
   @IsOptional()
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   type?: number
 
   @IsOptional()
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   organizer?: number
 
   @IsOptional()
