@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post } from "@nestjs/common"
 import { UserhasNotificationService } from "src/userhasnotification/userhasnotification.service"
-import { createNotificationDto } from "./dto/createNotification.dto"
+import { createNotificationDto } from "./dto/CreateNotificationDto"
 import { NotificationService } from "./notification.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 

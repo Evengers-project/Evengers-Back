@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
-import { Prisma } from "@prisma/client"
 
 @Injectable()
 export class PresetService {

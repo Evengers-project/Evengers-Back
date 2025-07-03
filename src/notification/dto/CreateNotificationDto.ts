@@ -1,7 +1,7 @@
 import { $Enums } from "@prisma/client"
 import { IsEnum, IsNotEmpty, IsString, MaxLength } from "class-validator"
 
-export class createNotificationDto {
+export class CreateNotificationDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(40)

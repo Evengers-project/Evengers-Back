@@ -1,6 +1,6 @@
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, ValidateNested } from "class-validator"
 import { Score } from "@prisma/client"
-import { CreateEventHasAbilityDto } from "src/eventhasability/dto/create-eventhasability.dto"
+import { CreateEventHasAbilityDto } from "src/eventhasability/dto/CreateEventHasAbilityDto"
 import { Type } from "class-transformer"
 
 export class UserAbilityAssignment {
@@ -21,7 +21,6 @@ export class UserAbilityAssignment {
 }
 
 export class CreateUserHasEventAndAbilityDto extends CreateEventHasAbilityDto {
-
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => UserAbilityAssignment)

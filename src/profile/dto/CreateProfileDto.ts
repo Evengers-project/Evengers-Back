@@ -1,5 +1,5 @@
 import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
-import { CreateAddressDto } from "src/address/dto/create-address.dto"
+import { CreateAddressDto } from "src/address/dto/CreateAddressDto"
 
 export class CreateProfileDto extends CreateAddressDto {
   @IsString()
