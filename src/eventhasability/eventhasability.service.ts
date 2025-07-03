@@ -48,10 +48,6 @@ export class EventhasabilityService {
     return count === abilityIds.length
   }
 
-  findAll() {
-    return `This action returns all eventhasability`
-  }
-
   findOne(id: number) {
     return `This action returns a #${id} eventhasability`
   }

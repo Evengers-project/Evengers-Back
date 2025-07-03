@@ -9,7 +9,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
-  @RoleLevel(99)
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Role[]> {
     const result = await this.roleService.findAll()

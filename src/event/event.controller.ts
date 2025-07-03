@@ -20,6 +20,8 @@ import { CreateUserHasEventAndAbilityDto } from "src/userhaseventandability/dto/
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { RequestWithPayload } from "src/auth/types"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 
 @Controller("event")
 export class EventController {
@@ -30,7 +32,7 @@ export class EventController {
     private readonly userHasEventService: UserHasEventService,
   ) {}
 
-  //GET
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Event[]> {
     //Va chercher tous les events
@@ -39,6 +41,7 @@ export class EventController {
     return events.data
   }
 
+  @RoleLevel(20)
   @Get(":id")
   async findById(@Param("id", ParseIntPipe) id: number): Promise<Event> {
     const event = await this.eventService.findById(id)
@@ -46,7 +49,7 @@ export class EventController {
     return event.data
   }
 
-  //POST
+  @RoleLevel(70)
   @Post("create")
   async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
     //Ajout de l'évènement
@@ -57,6 +60,7 @@ export class EventController {
     if (!addOrganizer.success) throw new Error()
   }
 
+  @RoleLevel(70)
   @Post(":id/assignment/publish")
   async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     const addAbilities = await this.eventHasAbilityService.create({
@@ -70,6 +74,7 @@ export class EventController {
     await this.eventService.updatePublished(eventId)
   }
 
+  @RoleLevel(70)
   @Post(":id/assignment/save")
   async saveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     const addAbilities = await this.eventHasAbilityService.create({
@@ -82,6 +87,8 @@ export class EventController {
     if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
   }
 
+  @RoleLevel(70)
+  @CheckOwnership("findById", EventService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
     const eventUpdated = await this.eventService.update(id, body)

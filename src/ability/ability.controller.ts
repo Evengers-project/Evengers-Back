@@ -4,12 +4,13 @@ import { CreateAbilityDto } from "./dto/CreateAbilityDto"
 import { ResponseObject } from "src/user/types"
 import { Ability } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 
 @Controller("ability")
 export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
-  @RoleLevel(99)
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Ability[]> {
     const result: ResponseObject = await this.abilityService.findAll()

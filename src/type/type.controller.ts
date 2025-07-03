@@ -8,7 +8,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 export class TypeController {
   constructor(private readonly typeService: TypeService) {}
 
-  @RoleLevel(99)
+  @RoleLevel(20)
   @Get()
   async findAll(): Promise<Type[]> {
     const result: ResponseObject = await this.typeService.findAll()

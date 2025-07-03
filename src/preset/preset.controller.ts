@@ -11,11 +11,10 @@ export class PresetController {
   constructor(
     private readonly presetService: PresetService,
     private readonly typeService: TypeService,
-    //private readonly abilityService: AbilityService,
     private readonly eventhasabilityService: EventhasabilityService,
   ) {}
 
-  @RoleLevel(99)
+  @RoleLevel(70)
   @Get()
   async findAll(): Promise<Preset[]> {
     const result = await this.presetService.findAll()

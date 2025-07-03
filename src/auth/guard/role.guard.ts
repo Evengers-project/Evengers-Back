@@ -16,7 +16,7 @@ export class RoleGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest()
     //Récupération du header
-    
+
     //on récupère la méthode voulu pour la récupération des donné lié à l'utilisateur
     const handler = context.getHandler()
     const noCheck = this.reflector.get<boolean>(NO_CHECK_OWNERSHIP_KEY, handler)
@@ -36,17 +36,20 @@ export class RoleGuard implements CanActivate {
     const token = authHeader.replace("Bearer ", "")
     const decoded = jwt.decode(token) as { sub: number; level: number } | null
 
+    //Role Guard
     //décodage du token pour en extraire les données
     if (!decoded || typeof decoded.sub !== "number") {
       throw new HttpException("Invalid token", HttpStatus.BAD_REQUEST)
     }
     // si le level est inférieur on le rejette
-    if (requiredLevel !== undefined && decoded.level < requiredLevel) {
+    if (!requiredLevel || requiredLevel > decoded.level) {
       throw new HttpException("Unauthorized - insufficient role level", HttpStatus.UNAUTHORIZED)
     }
     // si privilège maximum il n'y a aucune vérification à faire
     if (decoded.level === 99) return true
-    // on ne verifie pas si c'est une route POST
+
+    // CheckOwnership Guard
+    // on ne verifie pas si c'est une route POST et GET
     const method = req.method.toUpperCase()
     const shouldCheckOwnership = ["PUT", "PATCH", "DELETE"].includes(method)
     if (!shouldCheckOwnership) return true
