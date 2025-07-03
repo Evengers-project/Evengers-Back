@@ -22,7 +22,6 @@ import { RequestWithPayload } from "src/auth/types"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
-import { filter } from "rxjs"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 
 @Controller("event")
