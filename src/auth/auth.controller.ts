@@ -1,15 +1,28 @@
-import { Controller, Post, Body, Req, UnauthorizedException, UseGuards, ConflictException, BadRequestException } from "@nestjs/common"
+import {
+  Controller,
+  Post,
+  Body,
+  Req,
+  UnauthorizedException,
+  UseGuards,
+  ConflictException,
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+} from "@nestjs/common"
 import { AuthService } from "./auth.service"
 import { UserService } from "src/user/user.service"
 import * as bcrypt from "bcrypt"
 import { JwtService } from "@nestjs/jwt"
-import { TokenType, User } from "@prisma/client"
-import { Payload, RequestWithPayloadAndRefresh } from "./types"
+import { TokenType } from "@prisma/client"
+import { Payload, RequestWithPayload, RequestWithPayloadAndRefresh } from "./types"
 import { Algorithm } from "jsonwebtoken"
 import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 import { UserDto } from "src/user/dto/UserDto"
-import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
+import { ResetPasswordDto } from "./dto/resetPassword.dto"
+import { ResponseObject } from "src/user/types"
+import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
 @Controller("auth")
 export class AuthController {
@@ -107,5 +120,16 @@ export class AuthController {
       access_token,
       refresh_token,
     }
+  }
+
+  @RoleLevel(10)
+  @Post("password/reset")
+  async resetPassword(@Body() body: ResetPasswordDto, @Req() req: RequestWithPayload): Promise<void> {
+    if (body.actual_password === body.new_password)
+      throw new HttpException("Le nouveau mot de passe ne doit pas identique à l'ancien", HttpStatus.BAD_REQUEST)
+    if (body.confirm_password !== body.new_password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
+    console.log(req.user)
+    const result: ResponseObject = await this.authService.modifyPassword(req.user.sub, body)
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }
