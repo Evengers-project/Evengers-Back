@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
-import { CreateAbilityDto } from "./dto/CreateAbilityDto"
+import { CreateOrUpdateAbilityDto } from "./dto/CreateOrUpdateAbilityDto"
 
 @Injectable()
 export class AbilityService {
@@ -34,16 +34,16 @@ export class AbilityService {
     }
   }
 
-  async create(data: CreateAbilityDto): Promise<ResponseObject> {
+  async create(data: CreateOrUpdateAbilityDto): Promise<ResponseObject> {
     try {
       await this.prisma.ability.create({ data })
-      return { success: true, message: "tâche créer" }
+      return { success: true, message: "tâche créée" }
     } catch (error) {
       return { success: false, message: error.message }
     }
   }
 
-  async update(id: number, data: CreateAbilityDto): Promise<ResponseObject> {
+  async update(id: number, data: CreateOrUpdateAbilityDto): Promise<ResponseObject> {
     try {
       await this.prisma.ability.update({ where: { id }, data })
       return { success: true, message: "tâche modifiée" }

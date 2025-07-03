@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { Prisma, Role } from "@prisma/client"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateRoleDto } from "./dto/CreateRoleDto"
-import { UpdateRoleDto } from "./dto/UpdateRoleDto"
+import { CreateOrUpdateRoleDto } from "./dto/CreateOrUpdateRoleDto"
 import { ResponseObject } from "src/user/types"
 
 @Injectable()
@@ -27,7 +26,7 @@ export class RoleService {
     }
   }
 
-  async create(dto: CreateRoleDto): Promise<ResponseObject> {
+  async create(dto: CreateOrUpdateRoleDto): Promise<ResponseObject> {
     try {
       const role = await this.prisma.role.create({
         data: {
@@ -41,14 +40,12 @@ export class RoleService {
     }
   }
 
-  async update(id: number, data: UpdateRoleDto): Promise<Role> {
-    return this.prisma.role.update({
-      where: { id },
-      data,
-    })
-  }
-
-  async delete(id: number) {
-    return this.prisma.role.delete({ where: { id } })
+  async update(id: number, data: CreateOrUpdateRoleDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.role.update({ where: { id }, data })
+      return { success: true, message: "rôle modifié" }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
   }
 }
