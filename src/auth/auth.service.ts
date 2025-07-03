@@ -47,10 +47,9 @@ export class AuthService {
     }
   }
 
-  async modifyPassword(id: number, password: ResetPasswordDto): Promise<ResponseObject> {
-    const { new_password } = password
+  async modifyPassword(id: number, password: string): Promise<ResponseObject> {
     try {
-      await this.prisma.user.update({ where: { id }, data: { password: await bcrypt.hash(new_password, 10) } })
+      await this.prisma.user.update({ where: { id }, data: { password: await bcrypt.hash(password, 10) } })
       return { success: true, message: "Le mot de passe de l'utilisateur à été modifié" }
     } catch (error) {
       return { success: false, message: error.message }

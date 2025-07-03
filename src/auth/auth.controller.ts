@@ -24,6 +24,7 @@ import { ResetPasswordDto } from "./dto/resetPasswordDto"
 import { ResponseObject } from "src/user/types"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { UserMailDto } from "./dto/userMailDto"
+import { ResetTokenDto } from "./dto/resetTokenDto"
 
 @Controller("auth")
 export class AuthController {
@@ -129,8 +130,7 @@ export class AuthController {
     if (body.actual_password === body.new_password)
       throw new HttpException("Le nouveau mot de passe ne doit pas identique à l'ancien", HttpStatus.BAD_REQUEST)
     if (body.confirm_password !== body.new_password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
-    console.log(req.user)
-    const result: ResponseObject = await this.authService.modifyPassword(req.user.sub, body)
+    const result: ResponseObject = await this.authService.modifyPassword(req.user.sub, body.new_password)
     if (!result.success) throw new BadRequestException(result.message)
   }
 
@@ -150,10 +150,10 @@ export class AuthController {
 
   @Public()
   @Post("password/new")
-  async modifyPassword(@Body() body: string) {
-    //verification le token reset est correct
-    const tokenAndUser: ResponseObject = await this.authService.getTokenAndUser(body)
-    const compare = await bcrypt.compare(body, tokenAndUser.data.token)
-    if (!compare) throw new UnauthorizedException("Bad refresh")
+  async modifyPassword(@Body() body: ResetTokenDto) {
+    if (body.confirm_password !== body.password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
+    const tokenAndUser: ResponseObject = await this.authService.getTokenAndUser(body.token)
+    const result: ResponseObject = await this.authService.modifyPassword(tokenAndUser.data.userId, body.password)
+    if (!result.success) throw new BadRequestException(result.message)
   }
 }
