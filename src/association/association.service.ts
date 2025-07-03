@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 import { CreateAssociationDto } from "./dto/CreateAssociationDto"
+import { UpdateAssociationDto } from "./dto/UpdateAssociationDto"
 
 @Injectable()
 export class AssociationService {
@@ -38,6 +39,14 @@ export class AssociationService {
         },
       })
       return { success: true, data: association }
+    } catch (error) {
+      return { success: false, message: error.message }
+    }
+  }
+  async update(id: number, data: UpdateAssociationDto): Promise<ResponseObject> {
+    try {
+      await this.prisma.association.update({ where: { id }, data })
+      return { success: true, message: "association modifiée" }
     } catch (error) {
       return { success: false, message: error.message }
     }

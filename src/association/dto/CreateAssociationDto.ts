@@ -1,5 +1,4 @@
 import { IsString, Length, IsEmail, MaxLength, IsDateString, IsEnum, IsInt, IsPositive, IsNotEmpty } from "class-validator"
-import { AssociationStatus } from "@prisma/client"
 
 export class CreateAssociationDto {
   @IsString()

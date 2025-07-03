@@ -6,8 +6,8 @@ export class UpdateEventDto {
   @IsNotEmpty()
   name: string
 
-  @IsString()
   @IsOptional()
+  @IsString()
   @IsNotEmpty()
   description: string
 

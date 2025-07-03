@@ -29,5 +29,6 @@ export class AbilityController {
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: CreateOrUpdateAbilityDto): Promise<void> {
     const result: ResponseObject = await this.abilityService.update(id, body)
     if (!result.success) throw new BadRequestException(result.message)
+    return result.data
   }
 }
