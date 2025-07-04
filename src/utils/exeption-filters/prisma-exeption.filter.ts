@@ -26,7 +26,6 @@ export class PrismaExceptionFilter implements ExceptionFilter {
         break
     }
     response.status(status).json({
-      statusCode: status,
       timestamp: new Date().toISOString(),
       path: request.url,
       message,

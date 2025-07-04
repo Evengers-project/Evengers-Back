@@ -1,6 +1,6 @@
 import { ArrayNotEmpty, ArrayUnique, IsArray, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength } from "class-validator"
 
-export class CreatePresetDto {
+export class UpdatePresetDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
