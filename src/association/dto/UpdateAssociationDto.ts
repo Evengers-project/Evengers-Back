@@ -1,4 +1,4 @@
-import { IsString, Length, IsEmail, MaxLength, IsDateString, IsEnum, IsInt, IsPositive, IsNotEmpty, IsOptional } from "class-validator"
+import { IsString, IsEmail, MaxLength, IsDateString, IsInt, IsOptional } from "class-validator"
 
 export class UpdateAssociationDto {
   @IsOptional()
