@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { CreateAddressDto } from "./dto/create-address.dto"
+import { CreateAddressDto } from "./dto/CreateAddressDto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 

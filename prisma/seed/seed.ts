@@ -13,6 +13,7 @@ import { seedUserHasNotification } from "./seedUserHasNotification"
 import { seedAvailabilities } from "./seedAvailabilities"
 import { seedUserHasAssociation } from "./seedUserHasAssociation"
 import { seedUserHasEvent } from "./seedUserHasEvent"
+import { seedPresets } from "./seedPreset"
 
 const prisma = new PrismaClient()
 
@@ -51,6 +52,7 @@ async function main() {
   await seedUsers()
   await seedProfiles()
   await seedEvents()
+  await seedPresets()
   await seedNotifications()
   await seedAssociation()
   await seedUserHasAssociation()

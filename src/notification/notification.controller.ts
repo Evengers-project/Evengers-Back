@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Post } from "@nestjs/common"
 import { UserhasNotificationService } from "src/userhasnotification/userhasnotification.service"
-import { createNotificationDto } from "./dto/createNotification.dto"
+import { CreateNotificationDto } from "./dto/CreateNotificationDto"
 import { NotificationService } from "./notification.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 
@@ -13,7 +13,7 @@ export class NotificationController {
 
   @RoleLevel(70)
   @Post()
-  async create(@Body() body: createNotificationDto): Promise<void> {
+  async create(@Body() body: CreateNotificationDto): Promise<void> {
     await this.notificationService.create(body)
   }
 

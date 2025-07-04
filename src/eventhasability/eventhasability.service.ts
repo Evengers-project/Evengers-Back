@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { RemoveEventHasAbilityDto } from "./dto/RemoveEventHasAbilityDto"
-import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
+import { CreateEventHasAbilityDto } from "./dto/CreateEventHasAbilityDto"
 import { PrismaService } from "prisma/prisma.service"
 import { ResponseObject } from "src/user/types"
 
@@ -23,13 +22,13 @@ export class EventhasabilityService {
     }
   }
 
-  async remove(data: RemoveEventHasAbilityDto): Promise<ResponseObject> {
+  async remove(abilityId, eventId): Promise<ResponseObject> {
     try {
       await this.prisma.eventHasAbility.delete({
         where: {
           abilityId_eventId: {
-            abilityId: data.abilityId,
-            eventId: data.eventId,
+            abilityId,
+            eventId,
           },
         },
       })

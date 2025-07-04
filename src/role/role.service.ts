@@ -40,12 +40,7 @@ export class RoleService {
     }
   }
 
-  async update(id: number, data: UpdateRoleDto): Promise<ResponseObject> {
-    try {
-      await this.prisma.role.update({ where: { id }, data })
-      return { success: true, message: "rôle modifié" }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async update(id: number, data: UpdateRoleDto): Promise<void> {
+    await this.prisma.role.update({ where: { id }, data })
   }
 }

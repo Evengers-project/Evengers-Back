@@ -28,8 +28,6 @@ export class RoleController {
   @RoleLevel(99)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateRoleDto): Promise<void> {
-    const result: ResponseObject = await this.roleService.update(id, dto)
-    if (!result.success) throw new BadRequestException(result.message)
-    return result.data
+    await this.roleService.update(id, dto)
   }
 }

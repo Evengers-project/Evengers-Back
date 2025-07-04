@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus } from "@nestjs/common"
 import { EventhasabilityService } from "./eventhasability.service"
-import { CreateEventHasAbilityDto } from "./dto/create-eventhasability.dto"
+import { CreateEventHasAbilityDto } from "./dto/CreateEventHasAbilityDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 

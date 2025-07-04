@@ -1,10 +1,12 @@
-import { BadRequestException, Body, Controller, Get, Post } from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
 import { Preset } from "@prisma/client"
 import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { ResponseObject } from "src/user/types"
+import { UpdatePresetDto } from "./dto/UpdatePresetDto"
 
 @Controller("preset")
 export class PresetController {
@@ -36,5 +38,12 @@ export class PresetController {
     // 3) Création
     const result = await this.presetService.create(dto)
     if (!result.success) throw new BadRequestException(result.message)
+  }
+  @RoleLevel(99)
+  @Patch(":id")
+  async update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdatePresetDto): Promise<void> {
+    const result: ResponseObject = await this.presetService.update(id, dto)
+    if (!result.success) throw new BadRequestException(result.message)
+    return result.data
   }
 }
