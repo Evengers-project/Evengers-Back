@@ -28,7 +28,7 @@ export class UpdateProfileDto {
   @IsNotEmpty()
   profilePicture?: string
 
- @IsOptional()
+  @IsOptional()
   @ValidateNested()
   @Type(() => UpdateAddressDto)
   address?: UpdateAddressDto
