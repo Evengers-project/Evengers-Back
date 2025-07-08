@@ -1,4 +1,6 @@
-import { IsDateString, IsNotEmpty, IsOptional, IsString } from "class-validator"
+import { Type } from "class-transformer"
+import { IsDateString, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator"
+import { UpdateAddressDto } from "src/address/dto/UpdateAddressDto"
 
 export class UpdateProfileDto {
   @IsOptional()
@@ -27,6 +29,7 @@ export class UpdateProfileDto {
   profilePicture?: string
 
   @IsOptional()
-  @IsString()
-  addressId?: number
+  @ValidateNested()
+  @Type(() => UpdateAddressDto)
+  address?: UpdateAddressDto
 }

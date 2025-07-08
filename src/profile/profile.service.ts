@@ -86,21 +86,12 @@ export class ProfileService {
     }
   }
 
-  async update(params: { where: Prisma.ProfileWhereUniqueInput; data: UpdateProfileDto }): Promise<ResponseObject> {
-    try {
-      const { where, data } = params
-      await this.prisma.profile.update({ where, data })
-      return { success: true, message: "Profile updated succesfully" }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
-
   async updateByUserId(userId: number, data: UpdateProfileDto): Promise<ResponseObject> {
     try {
+      const { address, ...profileData } = data
       await this.prisma.profile.update({
         where: { userId },
-        data,
+        data: profileData,
       })
       return { success: true, message: "Profile updated successfully" }
     } catch (error) {

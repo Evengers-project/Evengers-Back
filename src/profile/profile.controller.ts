@@ -96,8 +96,11 @@ export class ProfileController {
 
     const associations = await this.userHasAssociationService.findByUserId(Number(userId))
 
+    const address = await this.addressService.find(profile.data.addressId)
+
     return {
       ...profile.data,
+      address: address.data,
       abilities: choosenAbilities.data,
       associations: associations.data,
     }
@@ -122,7 +125,14 @@ export class ProfileController {
   async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
     const profile = await this.profileService.findByUserId(userId)
     if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)
-    await this.profileService.updateByUserId(Number(userId), body)
+
+    const { address, ...profileData } = body
+
+    await this.profileService.updateByUserId(Number(userId), profileData) // Maj profil (sans adresse)
+    // Maj adresse seulement
+    if (address && profile.data.addressId) {
+      await this.addressService.update(profile.data.addressId, address)
+    }
   }
 
   @RoleLevel(20)
