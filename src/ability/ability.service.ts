@@ -7,8 +7,8 @@ import { Ability } from "@prisma/client"
 export class AbilityService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async find(id: number): Promise<Ability | null> {
-    return this.prisma.ability.findUnique({ where: { id } })
+  async find(id: number): Promise<Ability> {
+    return this.prisma.ability.findUniqueOrThrow({ where: { id } })
   }
 
   async findAll(): Promise<Ability[]> {
