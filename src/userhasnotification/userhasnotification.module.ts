@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common"
-import { UserhasNotificationController } from "./userhasnotification.controller"
-import { UserhasNotificationService } from "./userhasnotification.service"
+import { UserHasNotificationService } from "./userHasNotification.service"
+import { UserHasNotificationController } from "./userHasNotification.controller"
 
 @Module({
-  exports: [UserhasNotificationService],
-  controllers: [UserhasNotificationController],
-  providers: [UserhasNotificationService],
+  exports: [UserHasNotificationService],
+  controllers: [UserHasNotificationController],
+  providers: [UserHasNotificationService],
 })
 export class UserhasnotificationModule {}

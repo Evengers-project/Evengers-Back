@@ -1,96 +1,69 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { ResponseObject } from "src/user/types"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
+import { Event } from "@prisma/client"
 
 @Injectable()
 export class EventService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(filter?: FilterEventDto): Promise<ResponseObject> {
-    try {
-      const events = await this.prisma.event.findMany({
-        orderBy: {
-          name: filter?.orderBy,
-        },
-        where: {
-          published: true,
-          typeId: filter?.type,
-          startDate: { gte: filter?.startDate },
-          endDate: { lte: filter?.endDate },
-          userHasEvents: {
-            some: {
-              userId: filter?.organizer,
-            },
+  async findAll(filter?: FilterEventDto): Promise<Event[]> {
+    return this.prisma.event.findMany({
+      orderBy: {
+        name: filter?.orderBy,
+      },
+      where: {
+        published: true,
+        typeId: filter?.type,
+        startDate: { gte: filter?.startDate },
+        endDate: { lte: filter?.endDate },
+        userHasEvents: {
+          some: {
+            userId: filter?.organizer,
           },
         },
-        include: { type: true, address: true },
-      })
-      return { success: true, data: events }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+      },
+      include: { type: true, address: true },
+    })
   }
 
-  async findByName(name: string): Promise<ResponseObject> {
-    try {
-      const event = await this.prisma.event.findFirstOrThrow({ where: { name } })
-      return { success: true, data: event }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async findByName(name: string): Promise<Event> {
+    return this.prisma.event.findFirstOrThrow({ where: { name } })
   }
 
-  async findById(id: number): Promise<ResponseObject> {
-    try {
-      const event = await this.prisma.event.findUnique({ where: { id } })
-      return { success: true, data: event }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async findById(id: number): Promise<Event> {
+    return this.prisma.event.findUniqueOrThrow({ where: { id } })
   }
 
-  async create(data: CreateEventDto): Promise<ResponseObject> {
-    try {
-      const { typeId, addressId, ...new_data } = data
-      const event = await this.prisma.event.create({
-        data: {
-          ...new_data,
-          address: { connect: { id: addressId } },
-          type: { connect: { id: typeId } },
-        },
-      })
-      return { success: true, data: event }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async create(data: CreateEventDto): Promise<Event> {
+    const { typeId, addressId, ...new_data } = data
+    const event = await this.prisma.event.create({
+      data: {
+        ...new_data,
+        address: { connect: { id: addressId } },
+        type: { connect: { id: typeId } },
+      },
+    })
+    return event
   }
 
-  async updatePublished(id: number): Promise<ResponseObject> {
-    try {
-      await this.prisma.event.update({
-        where: { id },
-        data: {
-          published: true,
-        },
-      })
-      return { success: true }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async update(id: number, data: UpdateEventDto): Promise<void> {
+    await this.prisma.event.update({
+      where: { id },
+      data,
+    })
   }
 
-  async update(id: number, data: UpdateEventDto): Promise<ResponseObject> {
-    try {
-      const eventUpdated = await this.prisma.event.update({
-        where: { id },
-        data,
-      })
-      return { success: true, data: eventUpdated }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async updatePublished(id: number): Promise<void> {
+    await this.prisma.event.update({
+      where: { id },
+      data: {
+        published: true,
+      },
+    })
   }
+
+  // DELETE
 }

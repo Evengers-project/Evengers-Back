@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
-import { EventhasabilityService } from './eventhasability.service';
-import { EventhasabilityController } from './eventhasability.controller';
+import { Module } from "@nestjs/common"
+import { EventHasAbilityController } from "./eventHasAbility.controller"
+import { EventHasAbilityService } from "./eventHasAbility.service"
 
 @Module({
-  exports: [EventhasabilityService],
-  controllers: [EventhasabilityController],
-  providers: [EventhasabilityService],
+  exports: [EventHasAbilityService],
+  controllers: [EventHasAbilityController],
+  providers: [EventHasAbilityService],
 })
-export class EventhasabilityModule {}
+export class EventHasAbilityModule {}

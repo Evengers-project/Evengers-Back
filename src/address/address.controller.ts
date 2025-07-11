@@ -2,10 +2,12 @@ import { Body, Controller, Post } from "@nestjs/common"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CreateAddressDto } from "./dto/CreateAddressDto"
 import { AddressService } from "./address.service"
-import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
+
 @Controller("address")
 export class AddressController {
   constructor(private readonly addressService: AddressService) {}
+
+  // FIND
 
   @RoleLevel(20)
   @Post()
@@ -15,6 +17,11 @@ export class AddressController {
 
   // @RoleLevel(20)
   // @CheckOwnership()
-  // Update + delete
+  // UPDATE
+  // ne peut pas modif adresse des autres
+
+  // @RoleLevel(20)
+  // @CheckOwnership()
+  // DELETE
   // ne peut pas modif adresse des autres
 }

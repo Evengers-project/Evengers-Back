@@ -1,18 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { UserhasassociationController } from './userhasassociation.controller';
+import { Test, TestingModule } from "@nestjs/testing"
+import { UserHasAssociationController } from "./userHasAssociation.controller"
 
-describe('UserhasassociationController', () => {
-  let controller: UserhasassociationController;
+describe("UserHasAssociationController", () => {
+  let controller: UserHasAssociationController
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [UserhasassociationController],
-    }).compile();
+      controllers: [UserHasAssociationController],
+    }).compile()
 
-    controller = module.get<UserhasassociationController>(UserhasassociationController);
-  });
+    controller = module.get<UserHasAssociationController>(UserHasAssociationController)
+  })
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
-});
+  it("should be defined", () => {
+    expect(controller).toBeDefined()
+  })
+})

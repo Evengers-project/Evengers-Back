@@ -1,6 +1,6 @@
 import { IsArray, IsNotEmpty, IsNumber, IsOptional, ValidateNested } from "class-validator"
 import { Score } from "@prisma/client"
-import { CreateEventHasAbilityDto } from "src/eventhasability/dto/CreateEventHasAbilityDto"
+import { CreateEventHasAbilityDto } from "src/eventHasAbility/dto/CreateEventHasAbilityDto"
 import { Type } from "class-transformer"
 
 export class UserAbilityAssignment {

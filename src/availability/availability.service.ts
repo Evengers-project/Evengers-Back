@@ -1,39 +1,25 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { ResponseObject } from "src/user/types"
 import { CreateAvailabilityDtoPayload } from "./dto/CreateAvailability.dto"
+import { Availability } from "@prisma/client"
 
 @Injectable()
 export class AvailabilityService {
   constructor(private readonly prisma: PrismaService) {}
-  async findOne(id: number) {
-    try {
-      const availability = await this.prisma.availability.findUniqueOrThrow({ where: { id } })
-      return { success: true, data: availability }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+
+  async findOne(id: number): Promise<Availability> {
+    return this.prisma.availability.findUniqueOrThrow({ where: { id } })
   }
 
-  async findAll() {
-    return `This action returns all availability`
+  //FIND ALL
+
+  async create(data: CreateAvailabilityDtoPayload): Promise<void> {
+    await this.prisma.availability.create({ data })
   }
 
-  async create(data: CreateAvailabilityDtoPayload): Promise<ResponseObject> {
-    try {
-      await this.prisma.availability.create({ data })
-      return { success: true, message: "date ajoutée à l'utilisateur" }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  async remove(id: number): Promise<void> {
+    await this.prisma.availability.delete({ where: { id } })
   }
 
-  async remove(id: number): Promise<ResponseObject> {
-    try {
-      await this.prisma.availability.delete({ where: { id } })
-      return { success: true, message: "date retirée à l'utilisateur" }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
-  }
+  // DELETE
 }
