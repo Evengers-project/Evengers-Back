@@ -25,6 +25,8 @@ import { ResponseObject } from "src/user/types"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { UserMailDto } from "./dto/userMailDto"
 import { ResetTokenDto } from "./dto/resetTokenDto"
+import { SendEmailDto } from "./dto/sendEmail"
+import { NatsService } from "src/nats/nats.service"
 
 @Controller("auth")
 export class AuthController {
@@ -32,6 +34,7 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly userService: UserService,
     private jwtService: JwtService,
+    private readonly natsService: NatsService,
   ) {}
 
   @Public()
@@ -150,10 +153,17 @@ export class AuthController {
 
   @Public()
   @Post("password/new")
-  async modifyPassword(@Body() body: ResetTokenDto) {
+  async modifyPassword(@Body() body: ResetTokenDto): Promise<void> {
     if (body.confirm_password !== body.password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
     const tokenAndUser: ResponseObject = await this.authService.getTokenAndUser(body.token)
     const result: ResponseObject = await this.authService.modifyPassword(tokenAndUser.data.userId, body.password)
     if (!result.success) throw new BadRequestException(result.message)
+  }
+
+  @Public()
+  @Post("sendemail")
+  async sendEmail(@Body() body: SendEmailDto): Promise<void> {
+    const { recipients, templateId } = body
+    await this.natsService.send("Email", { recipients, templateId })
   }
 }
