@@ -1,18 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { UserhasassociationService } from './userhasassociation.service';
+import { Test, TestingModule } from "@nestjs/testing"
+import { UserHasAssociationService } from "./userHasAssociation.service"
 
-describe('UserhasassociationService', () => {
-  let service: UserhasassociationService;
+describe("UserhasassociationService", () => {
+  let service: UserHasAssociationService
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [UserhasassociationService],
-    }).compile();
+      providers: [UserHasAssociationService],
+    }).compile()
 
-    service = module.get<UserhasassociationService>(UserhasassociationService);
-  });
+    service = module.get<UserHasAssociationService>(UserHasAssociationService)
+  })
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-});
+  it("should be defined", () => {
+    expect(service).toBeDefined()
+  })
+})

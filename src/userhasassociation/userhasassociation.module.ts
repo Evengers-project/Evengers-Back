@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
-import { UserhasassociationService } from './userhasassociation.service';
-import { UserhasassociationController } from './userhasassociation.controller';
+import { Module } from "@nestjs/common"
+import { UserHasAssociationService } from "./userHasAssociation.service"
+import { UserHasAssociationController } from "./userHasAssociation.controller"
 
 @Module({
-  exports: [UserhasassociationService],
-  providers: [UserhasassociationService],
-  controllers: [UserhasassociationController]
+  exports: [UserHasAssociationService],
+  providers: [UserHasAssociationService],
+  controllers: [UserHasAssociationController],
 })
-export class UserhasassociationModule {}
+export class UserHasAssociationModule {}

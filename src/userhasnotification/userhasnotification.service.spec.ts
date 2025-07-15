@@ -1,15 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing"
-import { UserhasNotificationService } from "./userhasnotification.service"
+import { UserHasNotificationService } from "./userHasNotification.service"
 
-describe("UserhasnotificationService", () => {
-  let service: UserhasNotificationService
+describe("UserHasNotificationService", () => {
+  let service: UserHasNotificationService
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [UserhasNotificationService],
+      providers: [UserHasNotificationService],
     }).compile()
 
-    service = module.get<UserhasNotificationService>(UserhasNotificationService)
+    service = module.get<UserHasNotificationService>(UserHasNotificationService)
   })
 
   it("should be defined", () => {

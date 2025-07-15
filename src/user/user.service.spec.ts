@@ -1,7 +1,7 @@
 import { Test, TestingModule } from "@nestjs/testing"
 import { UserStatus } from "@prisma/client"
 import { PrismaService } from "../../prisma/prisma.service"
-import { CreateUserDto } from "./dto/UserDto"
+import { UserDto } from "./dto/UserDto"
 import { UserService } from "./user.service"
 
 const prismaMock = {
@@ -37,7 +37,7 @@ describe("UserService", () => {
   describe("when the create method is called", () => {
     describe("when the create method return message", () => {
       it("should return message on success", async () => {
-        const createUserDto: CreateUserDto = {
+        const createUserDto: UserDto = {
           email: "test@test.test",
           password: "12345678",
         }
@@ -55,7 +55,7 @@ describe("UserService", () => {
       })
 
       it("should return message on error", async () => {
-        const createUserDto: CreateUserDto = {
+        const createUserDto: UserDto = {
           email: "test@test.test",
           password: "123",
         }
@@ -70,7 +70,7 @@ describe("UserService", () => {
 
   describe("when the getByEmail method is called", () => {
     it("should return user ", async () => {
-      const createUserDto: CreateUserDto = {
+      const createUserDto: UserDto = {
         email: "test@test.test",
         password: "12345678",
       }
@@ -86,7 +86,7 @@ describe("UserService", () => {
 
       prismaMock.user.findUnique.mockResolvedValue(mockPrismaUser)
 
-      const result = await service.getByEmail(createUserDto.email)
+      const result = await service.findByEmail(createUserDto.email)
       expect(result).toMatchObject({ success: true, data: mockPrismaUser })
       expect(prismaMock.user.findUnique).toHaveBeenCalledTimes(1)
       expect(prismaMock.user.findUnique).toHaveBeenCalledWith({ where: { email: createUserDto.email } })

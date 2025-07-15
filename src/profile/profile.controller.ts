@@ -1,51 +1,37 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  ParseArrayPipe,
-  ParseEnumPipe,
-  ParseIntPipe,
-  Patch,
-  Post,
-  Put,
-  Query,
-  Req,
-} from "@nestjs/common"
+import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Association, Profile } from "@prisma/client"
-import { UserhasabilityService } from "src/userhasability/userhasability.service"
+import { Ability, Address, Profile, UserHasAbility } from "@prisma/client"
+import { UserHasAbilityService } from "src/userHasAbility/userHasAbility.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CreateProfileDto, CreateProfileDtoPayload } from "./dto/CreateProfileDto"
 import { RequestWithPayload } from "src/auth/types"
-import { ResponseObject } from "src/user/types"
 import { AddressService } from "src/address/address.service"
-import { UserhasassociationService } from "src/userhasassociation/userhasassociation.service"
+import { UserHasAssociationService } from "src/userHasAssociation/userHasAssociation.service"
 import { AbilityService } from "src/ability/ability.service"
 import { UserService } from "src/user/user.service"
 import { FilterProfileDto } from "src/event/dto.ts/FilterProfileDto"
+import { EventService } from "src/event/event.service"
+import { ProfileWithOptionalScore } from "./type"
+import { AssociationSummary } from "src/userHasAssociation/types"
 
 @Controller("profile")
 export class ProfileController {
   constructor(
     private readonly profileService: ProfileService,
-    private readonly userHasAbilityService: UserhasabilityService,
+    private readonly userHasAbilityService: UserHasAbilityService,
     private readonly addressService: AddressService,
-    private readonly userHasAssociationService: UserhasassociationService,
+    private readonly userHasAssociationService: UserHasAssociationService,
     private readonly abilityService: AbilityService,
     private readonly userService: UserService,
+    private readonly eventService: EventService,
   ) {}
 
   @RoleLevel(20)
   @Get()
   async findAll(@Query() filter: FilterProfileDto): Promise<Profile[]> {
-    const profiles = await this.profileService.findAll(filter)
-    if (!profiles.success) throw new BadRequestException()
-    return profiles.data
+    return this.profileService.findAll(filter)
   }
 
   @RoleLevel(70)
@@ -53,70 +39,76 @@ export class ProfileController {
   async findAvailableUsersByEventIdAndAbilityId(
     @Query("eventId", ParseIntPipe) eventId: number,
     @Query("abilityId") abilityId?: number,
-  ): Promise<{ users: (Profile & { averageScore: number })[] } | { users: Profile[] }> {
-    const availableUsers = await this.profileService.findAvailableUsersByEvent(eventId)
-    if (!availableUsers.success) throw new NotFoundException(`Event with id ${eventId} doesn't exist`)
+  ): Promise<{ users: ProfileWithOptionalScore[] }> {
+    const event = await this.eventService.findById(eventId)
+    const availableUsers = await this.profileService.findAvailableUsersByEvent(event)
+
+    let users: ProfileWithOptionalScore[] = availableUsers
 
     if (abilityId) {
-      const ability = await this.abilityService.find(abilityId)
-      if (!ability.data) throw new NotFoundException(`Ability with id ${abilityId} doesn't exist`)
-
+      await this.abilityService.find(abilityId)
       const usersWithScore = await Promise.all(
-        availableUsers.data.map(async (UserProfile: Profile) => {
-          const averageAbilityScore = await this.userHasAbilityService.findAverageScoreByAbilityByUserId(UserProfile.userId, abilityId)
-          // Si la data correspond au bon user on garde le score sinon on retourne 0
-          const averageScore = averageAbilityScore.data?.userId === UserProfile.userId ? Number(averageAbilityScore.data.averageScore) : 0
+        availableUsers.map(async (user: Pick<Profile, "userId" | "firstname" | "lastname">) => {
+          const abilityScoreResult = await this.userHasAbilityService.findAverageScoreByAbilityByUserId(user.userId, abilityId)
+          const averageScore = abilityScoreResult.userId === user.userId ? Number(abilityScoreResult.averageScore) : 0
           return {
-            ...UserProfile,
-            averageScore: averageScore,
+            ...user,
+            averageScore,
           }
         }),
       )
-      // Tri décroissant par score : on affcihe d'abord l'utilisateur avec le meilleur score
       usersWithScore.sort((a, b) => b.averageScore - a.averageScore)
-      return { users: usersWithScore }
+      users = usersWithScore
     }
-    return {
-      users: availableUsers.data,
-    }
+
+    return { users }
   }
 
   @RoleLevel(20)
   @Get(":id")
-  async findByUserId(
-    @Param("id", ParseIntPipe) userId: number,
-  ): Promise<{ profile: Profile; abilities: Ability[]; associations: Partial<Association>[] }> {
-    const user = await this.userService.findById(userId)
-    if (!user.data) {
-      throw new NotFoundException(`User with id ${userId} doesn't exist`)
-    }
+  async findByUserId(@Param("id", ParseIntPipe) userId: number): Promise<{
+    profile: Profile
+    address: Address
+    abilities: Omit<UserHasAbility, "userId" | "abilityId" | "isChoosen">[]
+    associations: AssociationSummary[]
+  }> {
+    await this.userService.findById(userId)
+
     const profile = await this.profileService.findByUserId(Number(userId))
 
     const choosenAbilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
 
     const associations = await this.userHasAssociationService.findByUserId(Number(userId))
 
-    const address = await this.addressService.find(profile.data.addressId)
+    const address = await this.addressService.find(profile.addressId)
 
     return {
-      ...profile.data,
-      address: address.data,
-      abilities: choosenAbilities.data,
-      associations: associations.data,
+      profile: profile,
+      address: address,
+      abilities: choosenAbilities,
+      associations: associations,
     }
   }
 
   @RoleLevel(20)
+  @Get(":id/abilities")
+  async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: string): Promise<Ability[]> {
+    const allAbilities = await this.abilityService.findAllAbilitiesWithAverageScoreByUserId(Number(userId))
+    const sortedAbilities = allAbilities.sort((a: { averageScore: number }, b: { averageScore: number }) => b.averageScore - a.averageScore)
+    return sortedAbilities
+  }
+
+  @RoleLevel(20)
   @Post()
-  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<ResponseObject> {
+  async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<void> {
     const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
     const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
     const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
       ...new_data,
       userId: req.user.sub,
-      addressId: dataAddress.data.id,
+      addressId: dataAddress.id,
     }
-    return await this.profileService.create(data)
+    await this.profileService.create(data)
   }
 
   @RoleLevel(20)
@@ -124,23 +116,11 @@ export class ProfileController {
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
     const profile = await this.profileService.findByUserId(userId)
-    if (!profile.success) throw new NotFoundException(`User with id ${userId} doesn't exist`)
-
     const { address, ...profileData } = body
 
     await this.profileService.updateByUserId(Number(userId), profileData) // Maj profil (sans adresse)
     // Maj adresse seulement
-    if (address && profile.data.addressId) {
-      await this.addressService.update(profile.data.addressId, address)
-    }
-  }
-
-  @RoleLevel(20)
-  @Get(":id/abilities")
-  async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: string) {
-    const allAbilities = await this.abilityService.finAllAbilitiesWithAverageScoreByUserId(Number(userId))
-    const sortedAbilities = allAbilities.data.sort((a: { averageScore: number }, b: { averageScore: number }) => b.averageScore - a.averageScore)
-    return sortedAbilities
+    if (address && profile.addressId) await this.addressService.update(profile.addressId, address)
   }
 
   @RoleLevel(20)
@@ -166,4 +146,6 @@ export class ProfileController {
       }),
     )
   }
+
+  // DELETE
 }

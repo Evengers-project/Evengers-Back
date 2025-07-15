@@ -1,10 +1,10 @@
-import { Module } from '@nestjs/common';
-import { UserhasabilityService } from './userhasability.service';
-import { UserhasabilityController } from './userhasability.controller';
+import { Module } from "@nestjs/common"
+import { UserHasAbilityController } from "./userHasAbility.controller"
+import { UserHasAbilityService } from "./userHasAbility.service"
 
 @Module({
-  exports: [UserhasabilityService],
-  providers: [UserhasabilityService],
-  controllers: [UserhasabilityController]
+  exports: [UserHasAbilityService],
+  providers: [UserHasAbilityService],
+  controllers: [UserHasAbilityController],
 })
-export class UserhasabilityModule {}
+export class UserHasAbilityModule {}

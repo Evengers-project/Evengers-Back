@@ -1,17 +1,15 @@
-import { Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe } from "@nestjs/common"
-import { UserHasEventAndAbilityService } from "./userhaseventandability.service"
-import { ResponseObject } from "src/user/types"
+import { Controller, Get, Param, ParseIntPipe } from "@nestjs/common"
+import { UserHasEventAndAbilityService } from "./userHasEventAndAbility.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { UserHasEventAndAbility } from "@prisma/client"
 
 @Controller("userhaseventandhability")
-export class UserhaseventandhabilityController {
+export class UserHasEventAndAbilityController {
   constructor(private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService) {}
 
   @RoleLevel(20)
   @Get(":id")
-  async findAllByUser(@Param("id", ParseIntPipe) id: number) {
-    const response: ResponseObject = await this.userHasEventAndAbilityService.findAllbyId(id)
-    if (!response.success) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
-    return response.data
+  async findAllByUser(@Param("id", ParseIntPipe) id: number): Promise<UserHasEventAndAbility[]> {
+    return this.userHasEventAndAbilityService.findAllbyId(id)
   }
 }

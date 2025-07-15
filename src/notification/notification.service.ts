@@ -1,18 +1,18 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { ResponseObject } from "src/user/types"
 import { CreateNotificationDto } from "./dto/CreateNotificationDto"
 
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateNotificationDto): Promise<ResponseObject> {
-    try {
-      await this.prisma.notification.create({ data })
-      return { success: true, message: "notification crée" }
-    } catch (error) {
-      return { success: false, message: error.message }
-    }
+  // FIND
+
+  async create(data: CreateNotificationDto): Promise<void> {
+    await this.prisma.notification.create({ data })
   }
+
+  // UPDATE
+
+  // DELETE
 }

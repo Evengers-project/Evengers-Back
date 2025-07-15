@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller } from "@nestjs/common"
 
-@Controller('userhasassociation')
-export class UserhasassociationController {}
+@Controller("userhasassociation")
+export class UserHasAssociationController {}

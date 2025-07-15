@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common"
 import { NotificationService } from "./notification.service"
 import { NotificationController } from "./notification.controller"
-import { UserhasnotificationModule } from "src/userhasnotification/userhasnotification.module"
+import { UserhasnotificationModule } from "src/userHasNotification/userHasNotification.module"
 
 @Module({
   imports: [UserhasnotificationModule],

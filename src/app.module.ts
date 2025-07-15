@@ -8,19 +8,19 @@ import { APP_GUARD } from "@nestjs/core"
 import { ProfileModule } from "./profile/profile.module"
 import { AddressModule } from "./address/address.module"
 import { EventModule } from "./event/event.module"
-import { UserhasabilityModule } from "./userhasability/userhasability.module"
+import { UserHasAbilityModule } from "./userHasAbility/userHasAbility.module"
 import { AvailabilityModule } from "./availability/availability.module"
 import { RoleGuard } from "./auth/guard/role.guard"
 import { TypeModule } from "./type/type.module"
 import { AbilityModule } from "./ability/ability.module"
 import { AssociationModule } from "./association/association.module"
-import { UserhasassociationModule } from "./userhasassociation/userhasassociation.module"
+import { UserHasAssociationModule } from "./userHasAssociation/userHasAssociation.module"
 import { PresetModule } from "./preset/preset.module"
-import { UserhaseventandhabilityModule } from "./userhaseventandability/userhaseventandability.module"
-import { EventhasabilityModule } from "./eventhasability/eventhasability.module"
+import { UserHasEventAndAbilityModule } from "./userHasEventAndAbility/userHasEventAndAbility.module"
+import { EventHasAbilityModule } from "./eventHasAbility/eventHasAbility.module"
 import { NotificationModule } from "./notification/notification.module"
-import { UserhasnotificationModule } from "./userhasnotification/userhasnotification.module"
-import { UserhaseventModule } from "./userhasevent/userhasevent.module"
+import { UserhasnotificationModule } from "./userHasNotification/userHasNotification.module"
+import { UserHasEventModule } from "./userHasEvent/userHasEvent.module"
 
 @Module({
   imports: [
@@ -31,19 +31,19 @@ import { UserhaseventModule } from "./userhasevent/userhasevent.module"
     ProfileModule,
     AddressModule,
     EventModule,
-    UserhasabilityModule,
+    UserHasAbilityModule,
     AvailabilityModule,
     TypeModule,
     AbilityModule,
     AssociationModule,
-    UserhasassociationModule,
+    UserHasAssociationModule,
     PresetModule,
     NotificationModule,
     UserhasnotificationModule,
-    UserhaseventandhabilityModule,
-    EventhasabilityModule,
+    UserHasEventAndAbilityModule,
+    EventHasAbilityModule,
     AssociationModule,
-    UserhaseventModule,
+    UserHasEventModule,
   ],
   controllers: [],
   providers: [

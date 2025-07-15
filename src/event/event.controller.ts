@@ -1,34 +1,22 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  HttpException,
-  HttpStatus,
-  Param,
-  ParseIntPipe,
-  Patch,
-  Post,
-  Query,
-  Req,
-} from "@nestjs/common"
+import { Body, Controller, Get, HttpException, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Req } from "@nestjs/common"
 import { EventService } from "./event.service"
-import { EventhasabilityService } from "src/eventhasability/eventhasability.service"
-import { UserHasEventAndAbilityService } from "src/userhaseventandability/userhaseventandability.service"
-import { UserHasEventService } from "src/userhasevent/userhasevent.service"
-import { CreateUserHasEventAndAbilityDto } from "src/userhaseventandability/dto/CreateUserHasEventAndAbilityDto"
+import { EventHasAbilityService } from "src/eventHasAbility/eventHasAbility.service"
+import { UserHasEventAndAbilityService } from "src/userHasEventAndAbility/userHasEventAndAbility.service"
+import { UserHasEventService } from "src/userHasEvent/userHasEvent.service"
+import { CreateUserHasEventAndAbilityDto } from "src/userHasEventAndAbility/dto/CreateUserHasEventAndAbilityDto"
 import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { RequestWithPayload } from "src/auth/types"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
+import { Event } from "@prisma/client"
 
 @Controller("event")
 export class EventController {
   constructor(
     private readonly eventService: EventService,
-    private readonly eventHasAbilityService: EventhasabilityService,
+    private readonly eventHasAbilityService: EventHasAbilityService,
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
   ) {}
@@ -37,17 +25,13 @@ export class EventController {
   @Get()
   async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
     //Va chercher tous les events avec les filtres optionnels
-    const events = await this.eventService.findAll(filter)
-    if (!events.success) throw new BadRequestException()
-    return events.data
+    return this.eventService.findAll(filter)
   }
 
   @RoleLevel(20)
   @Get(":id")
-  async findById(@Param("id", ParseIntPipe) id: number): Promise<Event> {
-    const event = await this.eventService.findById(id)
-    if (!event.success) throw new HttpException(`No event with id ${id}`, HttpStatus.NOT_FOUND)
-    return event.data
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Event | null> {
+    return this.eventService.findById(id)
   }
 
   @RoleLevel(70)
@@ -55,44 +39,52 @@ export class EventController {
   async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
     //Ajout de l'évènement
     const eventCreate = await this.eventService.create(body)
-    if (!eventCreate.success) throw new Error()
     //Ajout de l'organisateur en base
-    const addOrganizer = await this.userHasEventService.create({ eventId: eventCreate.data.id, userId: req.user.sub })
-    if (!addOrganizer.success) throw new Error()
+    await this.userHasEventService.create({ eventId: eventCreate.id, userId: req.user.sub })
   }
 
   @RoleLevel(70)
   @Post(":id/assignment/publish")
   async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
-    const addAbilities = await this.eventHasAbilityService.create({
+    await this.eventHasAbilityService.create({
       eventId: eventId,
       abilityId: userAssignment.abilityId,
     })
-    if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
+    const { assignments } = userAssignment
 
-    const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
-    if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
+    // Vérifier que chaque userId n'apparait qu'une seule fois pour cet event
+    const userIds = assignments.map((a) => a.userId)
+    const uniqueUserIds = new Set(userIds)
+    if (uniqueUserIds.size !== userIds.length) {
+      throw new HttpException("Un utilisateur ne peut pas être assigné plusieurs fois au même événement", HttpStatus.BAD_REQUEST)
+    }
+
+    // Vérifier que seul un userId soit affecté à un abilityId
+    const abilityIds = assignments.map((a) => a.abilityId)
+    const uniqueAbilityIds = new Set(abilityIds)
+    if (uniqueAbilityIds.size !== abilityIds.length) {
+      throw new HttpException("Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement", HttpStatus.BAD_REQUEST)
+    }
+    await this.userHasEventAndAbilityService.create(userAssignment)
     await this.eventService.updatePublished(eventId)
   }
 
   @RoleLevel(70)
   @Post(":id/assignment/save")
   async saveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
-    const addAbilities = await this.eventHasAbilityService.create({
+    await this.eventHasAbilityService.create({
       eventId: eventId,
       abilityId: userAssignment.abilityId,
     })
-    if (!addAbilities.success) throw new BadRequestException("Une erreur est survenue")
-
-    const addUserInAbilities = await this.userHasEventAndAbilityService.create(userAssignment)
-    if (!addUserInAbilities.success) throw new BadRequestException(addUserInAbilities.message)
+    await this.userHasEventAndAbilityService.create(userAssignment)
   }
 
   @RoleLevel(70)
   @CheckOwnership("findById", EventService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
-    const eventUpdated = await this.eventService.update(id, body)
-    if (!eventUpdated.success) throw new BadRequestException()
+    await this.eventService.update(id, body)
   }
+
+  // DELETE
 }

@@ -1,15 +1,15 @@
 import { Test, TestingModule } from "@nestjs/testing"
-import { UserhaseventandhabilityService } from "./userhaseventandability.service"
+import { UserHasEventAndAbilityService } from "./userHasEventAndAbility.service"
 
 describe("UserhaseventandhabilityService", () => {
-  let service: UserhaseventandhabilityService
+  let service: UserHasEventAndAbilityService
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [UserhaseventandhabilityService],
+      providers: [UserHasEventAndAbilityService],
     }).compile()
 
-    service = module.get<UserhaseventandhabilityService>(UserhaseventandhabilityService)
+    service = module.get<UserHasEventAndAbilityService>(UserHasEventAndAbilityService)
   })
 
   it("should be defined", () => {

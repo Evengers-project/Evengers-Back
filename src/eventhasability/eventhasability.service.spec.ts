@@ -1,18 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { EventhasabilityService } from './eventhasability.service';
+import { Test, TestingModule } from "@nestjs/testing"
+import { EventHasAbilityService } from "./eventHasAbility.service"
 
-describe('EventhasabilityService', () => {
-  let service: EventhasabilityService;
+describe("EventhasabilityService", () => {
+  let service: EventHasAbilityService
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [EventhasabilityService],
-    }).compile();
+      providers: [EventHasAbilityService],
+    }).compile()
 
-    service = module.get<EventhasabilityService>(EventhasabilityService);
-  });
+    service = module.get<EventHasAbilityService>(EventHasAbilityService)
+  })
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
-});
+  it("should be defined", () => {
+    expect(service).toBeDefined()
+  })
+})

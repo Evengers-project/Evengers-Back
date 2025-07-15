@@ -21,7 +21,6 @@ import { RefreshAuthGuard } from "./guard/refresh.guard"
 import { Public } from "src/utils/decorators/auth/public.decorator"
 import { UserDto } from "src/user/dto/UserDto"
 import { ResetPasswordDto } from "./dto/resetPasswordDto"
-import { ResponseObject } from "src/user/types"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { UserMailDto } from "./dto/userMailDto"
 import { ResetTokenDto } from "./dto/resetTokenDto"
@@ -41,8 +40,7 @@ export class AuthController {
   @Post("register")
   async register(@Body() body: UserDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
-    const foundUser = await this.userService.findByEmail(body.email)
-    if (foundUser.success) throw new ConflictException("Email already exists")
+    await this.userService.findByEmail(body.email)
 
     // insertion du user
     await this.userService.create(body)
@@ -58,13 +56,12 @@ export class AuthController {
   async login(@Body() body: UserDto): Promise<{ access_token: string; refresh_token: string }> {
     // verification que body.email existe en base
     const foundUser = await this.userService.findByEmail(body.email)
-    if (!foundUser.success) throw new BadRequestException("Email doesn't exist")
     // verification que body.password = user.password
-    const compare = await bcrypt.compare(body.password, foundUser.data.password)
+    const compare = await bcrypt.compare(body.password, foundUser.password)
     if (!compare) throw new BadRequestException("Credentials don't match")
 
     // Création payload
-    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.level }
+    const payload: Payload = { sub: foundUser.id, level: foundUser.role.level }
 
     // Création des token
     const refresh_token = await this.jwtService.signAsync(payload, {
@@ -76,10 +73,10 @@ export class AuthController {
 
     // Insertion du refresh_token hashé dans la bdd
     await this.authService.createOrUpdateToken(
-      { userId: foundUser.data.id, type: TokenType.REFRESH },
+      { userId: foundUser.id, type: TokenType.REFRESH },
       {
         token: refresh_token,
-        userId: foundUser.data.id,
+        userId: foundUser.id,
         type: TokenType.REFRESH,
       },
     )
@@ -94,10 +91,10 @@ export class AuthController {
   @UseGuards(RefreshAuthGuard)
   @Post("refreshToken")
   async refreshToken(@Req() req: RequestWithPayloadAndRefresh): Promise<{ access_token: string; refresh_token: string }> {
-    const { data: token } = await this.authService.getByUserId(req.user.sub)
+    const { token } = await this.authService.getByUserId(req.user.sub)
 
     //verification que request.refresh est en db
-    const compare = await bcrypt.compare(req.refreshToken, token.token)
+    const compare = await bcrypt.compare(req.refreshToken, token)
     if (!compare) throw new UnauthorizedException("Bad refresh")
 
     // creation des jwts access et refresh
@@ -133,31 +130,24 @@ export class AuthController {
     if (body.actual_password === body.new_password)
       throw new HttpException("Le nouveau mot de passe ne doit pas identique à l'ancien", HttpStatus.BAD_REQUEST)
     if (body.confirm_password !== body.new_password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
-    const result: ResponseObject = await this.authService.modifyPassword(req.user.sub, body.new_password)
-    if (!result.success) throw new BadRequestException(result.message)
+    await this.authService.updatePassword(req.user.sub, body.new_password)
   }
 
   @RoleLevel(10)
   @Post("resetToken")
   async resetToken(@Body() body: UserMailDto): Promise<void> {
     const foundUser = await this.userService.findByEmail(body.email)
-    if (!foundUser.success) throw new ConflictException("Email doesn't exist")
-    const payload: Payload = { sub: foundUser.data.id, level: foundUser.data.role.level }
+    const payload: Payload = { sub: foundUser.id, level: foundUser.role.level }
     const reset_token: string = await this.jwtService.signAsync(payload, { expiresIn: process.env.RESET_EXPIRE_TIME })
-    const result: ResponseObject = await this.authService.createOrUpdateToken(
-      { userId: foundUser.data.id, type: "RESET" },
-      { token: reset_token, type: "RESET", userId: foundUser.data.id },
-    )
-    if (!result.success) throw new BadRequestException(result.message)
+    await this.authService.createOrUpdateToken({ userId: foundUser.id, type: "RESET" }, { token: reset_token, type: "RESET", userId: foundUser.id })
   }
 
   @Public()
   @Post("password/new")
   async modifyPassword(@Body() body: ResetTokenDto): Promise<void> {
     if (body.confirm_password !== body.password) throw new HttpException("Les mots de passe doivent être identiques", HttpStatus.BAD_REQUEST)
-    const tokenAndUser: ResponseObject = await this.authService.getTokenAndUser(body.token)
-    const result: ResponseObject = await this.authService.modifyPassword(tokenAndUser.data.userId, body.password)
-    if (!result.success) throw new BadRequestException(result.message)
+    const tokenAndUser = await this.authService.getTokenAndUser(body.token)
+    await this.authService.updatePassword(tokenAndUser.userId, body.password)
   }
 
   @Public()
