@@ -4,5 +4,3 @@ export type AssociationSummary = {
     name: string
   }
 }
-
-//coucou

@@ -4,6 +4,7 @@ import { CreateAvailabilityDto, CreateAvailabilityDtoPayload } from "./dto/Creat
 import { RequestWithPayload } from "src/auth/types"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { Availability } from "@prisma/client"
 
 @Controller("availability")
 export class AvailabilityController {
@@ -13,18 +14,18 @@ export class AvailabilityController {
 
   @RoleLevel(20)
   @Get(":id")
-  async findOne(@Param("id", ParseIntPipe) id: number) {
+  async findOne(@Param("id", ParseIntPipe) id: number): Promise<Availability> {
     return this.availabilityService.findOne(id)
   }
 
   @RoleLevel(20)
   @Post()
-  async create(@Body() createAvailabilityDto: CreateAvailabilityDto, @Req() req: RequestWithPayload): Promise<void> {
+  async create(@Body() createAvailabilityDto: CreateAvailabilityDto, @Req() req: RequestWithPayload): Promise<Availability> {
     const data: CreateAvailabilityDtoPayload = {
       ...createAvailabilityDto,
       userId: req.user.sub,
     }
-    await this.availabilityService.create(data)
+    return this.availabilityService.create(data)
   }
 
   // UPDATE

@@ -9,5 +9,3 @@ export class CreateUserhasEventDto {
   @IsNotEmpty()
   eventId: number
 }
-
-//coucou
