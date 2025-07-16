@@ -26,3 +26,5 @@ export class CreateUserHasEventAndAbilityDto extends CreateEventHasAbilityDto {
   @Type(() => UserAbilityAssignment)
   assignments: UserAbilityAssignment[]
 }
+
+//coucou
