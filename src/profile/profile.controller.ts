@@ -100,12 +100,14 @@ export class ProfileController {
   @RoleLevel(20)
   @Get(":id")
   async findByUserId(@Param("id", ParseIntPipe) userId: number): Promise<{
+    user: User
     profile: Profile
+    role: Role
     address: Address
     abilities: Omit<UserHasAbility, "userId" | "abilityId" | "isChoosen">[]
     associations: AssociationSummary[]
   }> {
-    await this.userService.findById(userId)
+    const user = await this.userService.findById(userId)
 
     const profile = await this.profileService.findByUserId(userId)
 
@@ -115,8 +117,12 @@ export class ProfileController {
 
     const address = await this.addressService.find(profile.addressId)
 
+    const role = await this.roleService.findById(user.roleId)
+
     return {
+      user: user,
       profile: profile,
+      role: role,
       address: address,
       abilities: choosenAbilities,
       associations: associations,
