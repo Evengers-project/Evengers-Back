@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Put, Query, Req } from "@nestjs/common"
 import { ProfileService } from "./profile.service"
-import { Ability, Address, Profile, UserHasAbility } from "@prisma/client"
+import { Ability, Address, Profile, Role, User, UserHasAbility } from "@prisma/client"
 import { UserHasAbilityService } from "src/userHasAbility/userHasAbility.service"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
@@ -15,6 +15,7 @@ import { FilterProfileDto } from "src/event/dto.ts/FilterProfileDto"
 import { EventService } from "src/event/event.service"
 import { ProfileWithOptionalScore } from "./type"
 import { AssociationSummary } from "src/userHasAssociation/types"
+import { RoleService } from "src/role/role.service"
 
 @Controller("profile")
 export class ProfileController {
@@ -26,6 +27,7 @@ export class ProfileController {
     private readonly abilityService: AbilityService,
     private readonly userService: UserService,
     private readonly eventService: EventService,
+    private readonly roleService: RoleService,
   ) {}
 
   @RoleLevel(20)
@@ -65,6 +67,37 @@ export class ProfileController {
   }
 
   @RoleLevel(20)
+  @Get("payload")
+  async findByPayload(@Req() req: RequestWithPayload): Promise<{
+    user: User
+    profile: Profile
+    address: Address
+    abilities: Omit<UserHasAbility, "userId" | "abilityId" | "isChoosen">[]
+    associations: AssociationSummary[]
+    role: Role
+  }> {
+    const user = await this.userService.findById(req.user.sub)
+
+    const profile = await this.profileService.findByUserId(req.user.sub)
+
+    const choosenAbilities = await this.userHasAbilityService.findByUserId(req.user.sub, true)
+
+    const associations = await this.userHasAssociationService.findByUserId(req.user.sub)
+
+    const address = await this.addressService.find(profile.addressId)
+
+    const role = await this.roleService.findByLevel(req.user.level)
+    return {
+      user: user,
+      profile: profile,
+      address: address,
+      abilities: choosenAbilities,
+      associations: associations,
+      role: role,
+    }
+  }
+
+  @RoleLevel(20)
   @Get(":id")
   async findByUserId(@Param("id", ParseIntPipe) userId: number): Promise<{
     profile: Profile
@@ -74,11 +107,11 @@ export class ProfileController {
   }> {
     await this.userService.findById(userId)
 
-    const profile = await this.profileService.findByUserId(Number(userId))
+    const profile = await this.profileService.findByUserId(userId)
 
-    const choosenAbilities = await this.userHasAbilityService.findByUserId(Number(userId), true)
+    const choosenAbilities = await this.userHasAbilityService.findByUserId(userId, true)
 
-    const associations = await this.userHasAssociationService.findByUserId(Number(userId))
+    const associations = await this.userHasAssociationService.findByUserId(userId)
 
     const address = await this.addressService.find(profile.addressId)
 
@@ -92,8 +125,8 @@ export class ProfileController {
 
   @RoleLevel(20)
   @Get(":id/abilities")
-  async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: string): Promise<Ability[]> {
-    const allAbilities = await this.abilityService.findAllAbilitiesWithAverageScoreByUserId(Number(userId))
+  async findAllAbilitiesWithScoreByUserId(@Param("id", ParseIntPipe) userId: number): Promise<Ability[]> {
+    const allAbilities = await this.abilityService.findAllAbilitiesWithAverageScoreByUserId(userId)
     const sortedAbilities = allAbilities.sort((a: { averageScore: number }, b: { averageScore: number }) => b.averageScore - a.averageScore)
     return sortedAbilities
   }
@@ -118,7 +151,7 @@ export class ProfileController {
     const profile = await this.profileService.findByUserId(userId)
     const { address, ...profileData } = body
 
-    await this.profileService.updateByUserId(Number(userId), profileData) // Maj profil (sans adresse)
+    await this.profileService.updateByUserId(userId, profileData) // Maj profil (sans adresse)
     // Maj adresse seulement
     if (address && profile.addressId) await this.addressService.update(profile.addressId, address)
   }

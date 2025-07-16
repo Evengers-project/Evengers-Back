@@ -17,6 +17,10 @@ export class RoleService {
     return this.prisma.role.findMany()
   }
 
+  async findByLevel(level: number): Promise<Role> {
+    return this.prisma.role.findFirstOrThrow({ where: { level } })
+  }
+
   async create(dto: CreateRoleDto): Promise<void> {
     await this.prisma.role.create({
       data: {
