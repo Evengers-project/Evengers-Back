@@ -60,5 +60,7 @@ export class UserHasAbilityService {
     })
   }
 
+  async findGlobalScoreByUserId() {}
+
   // DELETE
 }
