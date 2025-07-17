@@ -22,7 +22,7 @@ export class CreateProfileDto extends CreateAddressDto {
   @IsOptional()
   profilePicture: string
 
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
   associationId: number
 }
