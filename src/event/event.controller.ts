@@ -11,6 +11,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Event } from "@prisma/client"
+import { AddressService } from "src/address/address.service"
 
 @Controller("event")
 export class EventController {
@@ -19,6 +20,7 @@ export class EventController {
     private readonly eventHasAbilityService: EventHasAbilityService,
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
+    private readonly address: AddressService,
   ) {}
 
   @RoleLevel(20)
@@ -37,8 +39,21 @@ export class EventController {
   @RoleLevel(70)
   @Post("create")
   async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
-    //Ajout de l'évènement
-    const eventCreate = await this.eventService.create(body)
+    const { city, country, address, zipCode, organizer, ...new_data } = body
+    const addressInfo = { city, country, address, zipCode }
+    //check si addresse existe deja sinon la rajouter et recup l'id
+    const response = await this.address.findOne(addressInfo)
+    if (addressInfo) {
+      new_data.addressId = addressInfo.id
+    } else {
+      const { id } = await this.address.create(addressInfo)
+    }
+
+    //ajouter l'orga
+
+    new_data.a
+    //Ajout de l'évènement avec address id et typeid
+    const eventCreate = await this.eventService.create(new_data)
     //Ajout de l'organisateur en base
     await this.userHasEventService.create({ eventId: eventCreate.id, userId: req.user.sub })
   }
