@@ -1,6 +1,7 @@
-import { IsString, Length, IsEmail, MaxLength, IsDateString, IsEnum, IsInt, IsPositive, IsNotEmpty } from "class-validator"
+import { IsString, IsEmail, MaxLength, IsDateString, IsNotEmpty, IsNumber } from "class-validator"
+import { CreateAddressDto } from "src/address/dto/CreateAddressDto"
 
-export class CreateAssociationDto {
+export class CreateAssociationDto extends CreateAddressDto {
   @IsString()
   @IsNotEmpty({ message: "Le nom de l'association est obligatoire" })
   @MaxLength(100, { message: "Le nom de l'association ne peut pas dépasser 100 caractères." })
@@ -27,8 +28,10 @@ export class CreateAssociationDto {
   @IsString()
   @IsNotEmpty()
   description: string
+}
 
-  @IsInt()
+export class CreateAssociationDtoPayload extends CreateAssociationDto {
+  @IsNumber()
   @IsNotEmpty()
   addressId: number
 }
