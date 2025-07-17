@@ -21,6 +21,10 @@ export class CreateProfileDto extends CreateAddressDto {
   @IsString()
   @IsOptional()
   profilePicture: string
+
+  @IsNumber()
+  @IsNotEmpty()
+  associationId: number
 }
 
 export class CreateProfileDtoPayload extends CreateProfileDto {
