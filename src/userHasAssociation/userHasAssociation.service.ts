@@ -19,4 +19,8 @@ export class UserHasAssociationService {
       },
     })
   }
+
+  async create(data: { userId: number; associationId: number }): Promise<void> {
+    await this.prisma.userHasAssociation.create({ data })
+  }
 }

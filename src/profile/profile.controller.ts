@@ -152,6 +152,7 @@ export class ProfileController {
       addressId: dataAddress.id,
     }
     await this.profileService.create(data)
+    await this.userHasAssociationService.create({ userId: req.user.sub, associationId: createProfileDto.associationId })
   }
 
   @RoleLevel(20)
