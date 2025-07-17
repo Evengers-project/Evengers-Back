@@ -144,14 +144,15 @@ export class ProfileController {
   @RoleLevel(20)
   @Post()
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<void> {
-    const { location, city, country, latitude, longitude, zipCode, ...new_data } = createProfileDto
+    const { location, city, country, latitude, longitude, zipCode, associationId, ...new_data } = createProfileDto
     const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
-    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode"> = {
+    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode" | "associationId"> = {
       ...new_data,
       userId: req.user.sub,
       addressId: dataAddress.id,
     }
     await this.profileService.create(data)
+    await this.userHasAssociationService.create({ userId: req.user.sub, associationId: associationId })
   }
 
   @RoleLevel(20)
