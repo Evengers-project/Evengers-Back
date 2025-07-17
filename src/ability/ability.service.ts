@@ -48,9 +48,6 @@ export class AbilityService {
   }
 
   async findAbilitiesByPresetId(presetId: number): Promise<Ability[]> {
-    await this.prisma.preset.findUniqueOrThrow({
-      where: { id: presetId },
-    })
     return await this.prisma.ability.findMany({
       where: {
         presets: {

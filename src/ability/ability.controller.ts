@@ -1,18 +1,24 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common"
+import { Body, Controller, forwardRef, Get, Inject, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common"
 import { AbilityService } from "./ability.service"
 import { CreateOrUpdateAbilityDto } from "./dto/CreateOrUpdateAbilityDto"
 import { Ability } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { PresetService } from "src/preset/preset.service"
 
 @Controller("ability")
 export class AbilityController {
-  constructor(private readonly abilityService: AbilityService) {}
+  constructor(
+    private readonly abilityService: AbilityService,
+    @Inject(forwardRef(() => PresetService))
+    private readonly presetService: PresetService,
+  ) {}
 
   // FIND ONE
 
   @RoleLevel(70)
   @Get()
   async findAbilitiesByPresetId(@Query("presetId", ParseIntPipe) presetId: number): Promise<Ability[]> {
+    await this.presetService.find(presetId)
     return await this.abilityService.findAbilitiesByPresetId(presetId)
   }
 
