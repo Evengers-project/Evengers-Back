@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common"
 import { AbilityService } from "./ability.service"
 import { CreateOrUpdateAbilityDto } from "./dto/CreateOrUpdateAbilityDto"
 import { Ability } from "@prisma/client"
@@ -9,6 +9,12 @@ export class AbilityController {
   constructor(private readonly abilityService: AbilityService) {}
 
   // FIND ONE
+
+  @RoleLevel(70)
+  @Get()
+  async findAbilitiesByPresetId(@Query("presetId", ParseIntPipe) presetId: number): Promise<Ability[]> {
+    return await this.abilityService.findAbilitiesByPresetId(presetId)
+  }
 
   @RoleLevel(20)
   @Get()

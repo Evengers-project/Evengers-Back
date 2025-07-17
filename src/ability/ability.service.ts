@@ -46,4 +46,19 @@ export class AbilityService {
   async update(id: number, data: CreateOrUpdateAbilityDto): Promise<void> {
     await this.prisma.ability.update({ where: { id }, data })
   }
+
+  async findAbilitiesByPresetId(presetId: number): Promise<Ability[]> {
+    await this.prisma.preset.findUniqueOrThrow({
+      where: { id: presetId },
+    })
+    return await this.prisma.ability.findMany({
+      where: {
+        presets: {
+          some: {
+            presetId: presetId,
+          },
+        },
+      },
+    })
+  }
 }
