@@ -38,24 +38,24 @@ export class EventController {
 
   @RoleLevel(70)
   @Post("create")
-  async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
+  async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<Pick<Event, "id">> {
     const { city, country, address, zipCode, organizer, ...new_data } = body
-    const addressInfo = { city, country, address, zipCode }
+    const addressInfo = { city, country, zipCode, location: address }
     //check si addresse existe deja sinon la rajouter et recup l'id
-    const response = await this.address.findOne(addressInfo)
-    if (addressInfo) {
-      new_data.addressId = addressInfo.id
+    const response = await this.address.findOne(city, country, zipCode, address)
+    let addressId
+    if (response) {
+      addressId = { id: response.id }
     } else {
-      const { id } = await this.address.create(addressInfo)
+      addressId = await this.address.create(addressInfo)
     }
-
-    //ajouter l'orga
-
-    new_data.a
+    const eventComplete = { ...new_data, addressId: addressId.id }
     //Ajout de l'évènement avec address id et typeid
-    const eventCreate = await this.eventService.create(new_data)
+    const eventCreate = await this.eventService.create(eventComplete)
     //Ajout de l'organisateur en base
-    await this.userHasEventService.create({ eventId: eventCreate.id, userId: req.user.sub })
+    await this.userHasEventService.create({ eventId: eventCreate.id, userId: organizer })
+
+    return { id: eventCreate.id }
   }
 
   @RoleLevel(70)

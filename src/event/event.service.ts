@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateEventDto } from "./dto.ts/CreateEventDto"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Event } from "@prisma/client"
+import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
 
 @Injectable()
 export class EventService {
@@ -37,7 +37,7 @@ export class EventService {
     return this.prisma.event.findUniqueOrThrow({ where: { id } })
   }
 
-  async create(data: CreateEventDto): Promise<Event> {
+  async create(data: CreateEventServiceDto): Promise<Event> {
     const { typeId, addressId, ...new_data } = data
     const event = await this.prisma.event.create({
       data: {

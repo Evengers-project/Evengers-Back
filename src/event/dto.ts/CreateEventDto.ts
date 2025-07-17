@@ -44,7 +44,7 @@ export class CreateEventDto {
   @IsNotEmpty()
   country: string
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
   zipCode: string
 }
