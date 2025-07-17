@@ -21,6 +21,11 @@ export class ProfileService {
           },
         },
       },
+      include: {
+        user: {
+          select: { role: true },
+        },
+      },
     })
   }
 
