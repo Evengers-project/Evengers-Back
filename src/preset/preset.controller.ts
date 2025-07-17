@@ -15,12 +15,16 @@ export class PresetController {
     private readonly eventHasAbilityService: EventHasAbilityService,
   ) {}
 
-  // FIND ONE
-
   @RoleLevel(70)
   @Get()
   async findAll(): Promise<Preset[]> {
     return this.presetService.findAll()
+  }
+
+  @RoleLevel(70)
+  @Get(":id")
+  async findByType(@Param("id", ParseIntPipe) id: number): Promise<Preset[]> {
+    return this.presetService.findByType(id)
   }
 
   @RoleLevel(99)
