@@ -8,7 +8,9 @@ import { Preset, Prisma } from "@prisma/client"
 export class PresetService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // FIND ONE
+  async find(id: number): Promise<Preset> {
+    return this.prisma.preset.findUniqueOrThrow({ where: { id } })
+  }
 
   async findAll(): Promise<Preset[]> {
     return this.prisma.preset.findMany({
