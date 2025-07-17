@@ -60,7 +60,17 @@ export class UserHasAbilityService {
     })
   }
 
-  async findGlobalScoreByUserId() {}
+  async findGlobalScoreByUserId(userId: number): Promise<number> {
+    const result = await this.prisma.userHasAbility.aggregate({
+      _avg: {
+        averageScore: true,
+      },
+      where: {
+        userId,
+      },
+    })
+     return result._avg.averageScore !== null ? Number(result._avg.averageScore) : 0
+  }
 
   // DELETE
 }
