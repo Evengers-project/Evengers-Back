@@ -15,7 +15,10 @@ export class UserHasAbilityService {
     })
   }
 
-  async findAverageScoreByAbilityByUserId(userId: number, abilityId: number): Promise<Pick<UserHasAbility, "userId" | "abilityId" | "averageScore" > | null> {
+  async findAverageScoreByAbilityByUserId(
+    userId: number,
+    abilityId: number,
+  ): Promise<Pick<UserHasAbility, "userId" | "abilityId" | "averageScore"> | null> {
     return this.prisma.userHasAbility.findUnique({
       where: {
         userId_abilityId: {
@@ -69,7 +72,7 @@ export class UserHasAbilityService {
         userId,
       },
     })
-     return result._avg.averageScore !== null ? Number(result._avg.averageScore) : 0
+    return result._avg.averageScore !== null ? Number(result._avg.averageScore) : 0
   }
 
   // DELETE
