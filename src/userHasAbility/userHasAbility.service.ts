@@ -15,8 +15,8 @@ export class UserHasAbilityService {
     })
   }
 
-  async findAverageScoreByAbilityByUserId(userId: number, abilityId: number): Promise<Pick<UserHasAbility, "userId" | "abilityId" | "averageScore">> {
-    return this.prisma.userHasAbility.findUniqueOrThrow({
+  async findAverageScoreByAbilityByUserId(userId: number, abilityId: number): Promise<Pick<UserHasAbility, "userId" | "abilityId" | "averageScore" > | null> {
+    return this.prisma.userHasAbility.findUnique({
       where: {
         userId_abilityId: {
           userId,
