@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { CreateAssociationDto } from "./dto/CreateAssociationDto"
+import { CreateAssociationDtoPayload } from "./dto/CreateAssociationDto"
 import { UpdateAssociationDto } from "./dto/UpdateAssociationDto"
 import { Association } from "@prisma/client"
 
@@ -16,7 +16,7 @@ export class AssociationService {
     return this.prisma.association.findMany()
   }
 
-  async create(dto: CreateAssociationDto): Promise<void> {
+  async create(dto: Omit<CreateAssociationDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode">): Promise<void> {
     await this.prisma.association.create({
       data: {
         name: dto.name,
