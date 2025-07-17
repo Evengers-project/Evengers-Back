@@ -102,6 +102,7 @@ export class ProfileController {
   async findByUserId(@Param("id", ParseIntPipe) userId: number): Promise<{
     user: User
     profile: Profile
+    globalScore: number
     role: Role
     address: Address
     abilities: Omit<UserHasAbility, "userId" | "abilityId" | "isChoosen">[]
@@ -110,6 +111,8 @@ export class ProfileController {
     const user = await this.userService.findById(userId)
 
     const profile = await this.profileService.findByUserId(userId)
+
+    const globalScore = await this.userHasAbilityService.findGlobalScoreByUserId(userId)
 
     const choosenAbilities = await this.userHasAbilityService.findByUserId(userId, true)
 
@@ -122,6 +125,7 @@ export class ProfileController {
     return {
       user: user,
       profile: profile,
+      globalScore: globalScore,
       role: role,
       address: address,
       abilities: choosenAbilities,
