@@ -52,7 +52,9 @@ export class ProfileController {
       const usersWithScore = await Promise.all(
         availableUsers.map(async (user: Pick<Profile, "userId" | "firstname" | "lastname">) => {
           const abilityScoreResult = await this.userHasAbilityService.findAverageScoreByAbilityByUserId(user.userId, abilityId)
-          const averageScore = abilityScoreResult.userId === user.userId ? Number(abilityScoreResult.averageScore) : 0
+          const averageScore = abilityScoreResult && abilityScoreResult.userId === user.userId
+            ? Number(abilityScoreResult.averageScore)
+            : 0
           return {
             ...user,
             averageScore,
