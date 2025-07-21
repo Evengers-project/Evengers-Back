@@ -52,9 +52,7 @@ export class ProfileController {
       const usersWithScore = await Promise.all(
         availableUsers.map(async (user: Pick<Profile, "userId" | "firstname" | "lastname">) => {
           const abilityScoreResult = await this.userHasAbilityService.findAverageScoreByAbilityByUserId(user.userId, abilityId)
-          const averageScore = abilityScoreResult && abilityScoreResult.userId === user.userId
-            ? Number(abilityScoreResult.averageScore)
-            : 0
+          const averageScore = abilityScoreResult && abilityScoreResult.userId === user.userId ? Number(abilityScoreResult.averageScore) : 0
           return {
             ...user,
             averageScore,
@@ -162,11 +160,12 @@ export class ProfileController {
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
     const profile = await this.profileService.findByUserId(userId)
-    const { address, ...profileData } = body
+    const { address, email, ...profileData } = body
 
     await this.profileService.updateByUserId(userId, profileData) // Maj profil (sans adresse)
     // Maj adresse seulement
     if (address && profile.addressId) await this.addressService.update(profile.addressId, address)
+    if (email) await this.userService.update({ email }, profile.userId)
   }
 
   @RoleLevel(20)

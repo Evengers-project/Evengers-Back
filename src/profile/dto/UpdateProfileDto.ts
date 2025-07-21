@@ -1,5 +1,5 @@
 import { Type } from "class-transformer"
-import { IsDateString, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator"
+import { IsDateString, IsEmail, isEmail, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator"
 import { UpdateAddressDto } from "src/address/dto/UpdateAddressDto"
 
 export class UpdateProfileDto {
@@ -32,4 +32,8 @@ export class UpdateProfileDto {
   @ValidateNested()
   @Type(() => UpdateAddressDto)
   address?: UpdateAddressDto
+
+  @IsOptional()
+  @IsEmail()
+  email?: string
 }
