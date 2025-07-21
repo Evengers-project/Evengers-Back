@@ -1,5 +1,5 @@
 import { Type } from "class-transformer"
-import { IsDateString, IsEmail, isEmail, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator"
+import { IsArray, IsDateString, IsEmail, IsInt, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator"
 import { UpdateAddressDto } from "src/address/dto/UpdateAddressDto"
 
 export class UpdateProfileDto {
@@ -36,4 +36,9 @@ export class UpdateProfileDto {
   @IsOptional()
   @IsEmail()
   email?: string
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  associations?: number[]
 }

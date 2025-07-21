@@ -144,28 +144,29 @@ export class ProfileController {
   @RoleLevel(20)
   @Post()
   async create(@Body() createProfileDto: CreateProfileDto, @Req() req: RequestWithPayload): Promise<void> {
-    const { location, city, country, latitude, longitude, zipCode, associationId, ...new_data } = createProfileDto
+    const { location, city, country, latitude, longitude, zipCode, associations, ...new_data } = createProfileDto
     const dataAddress = await this.addressService.create({ location, city, country, latitude, longitude, zipCode })
-    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode" | "associationId"> = {
+    const data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode" | "associations"> = {
       ...new_data,
       userId: req.user.sub,
       addressId: dataAddress.id,
     }
     await this.profileService.create(data)
-    await this.userHasAssociationService.create({ userId: req.user.sub, associationId: associationId })
+    await this.userHasAssociationService.create({ userId: req.user.sub, associationsId: associations })
   }
 
   @RoleLevel(20)
   @CheckOwnership("findByUserId", ProfileService)
-  @Patch(":id")
+  @Put(":id")
   async update(@Param("id", ParseIntPipe) userId: number, @Body() body: UpdateProfileDto): Promise<void> {
     const profile = await this.profileService.findByUserId(userId)
-    const { address, email, ...profileData } = body
+    const { address, email, associations, ...profileData } = body
 
     await this.profileService.updateByUserId(userId, profileData) // Maj profil (sans adresse)
     // Maj adresse seulement
     if (address && profile.addressId) await this.addressService.update(profile.addressId, address)
     if (email) await this.userService.update({ email }, profile.userId)
+    if (associations) await this.userHasAssociationService.create({ userId, associationsId: associations })
   }
 
   @RoleLevel(20)

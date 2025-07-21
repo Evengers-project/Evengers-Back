@@ -84,7 +84,7 @@ export class ProfileService {
   }
 
   async create(
-    data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode" | "associationId">,
+    data: Omit<CreateProfileDtoPayload, "location" | "city" | "country" | "latitude" | "longitude" | "zipCode" | "associations">,
   ): Promise<void> {
     const { userId, addressId, ...new_data } = data
     await this.prisma.profile.create({
