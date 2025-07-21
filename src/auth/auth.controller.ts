@@ -1,15 +1,4 @@
-import {
-  Controller,
-  Post,
-  Body,
-  Req,
-  UnauthorizedException,
-  UseGuards,
-  ConflictException,
-  BadRequestException,
-  HttpException,
-  HttpStatus,
-} from "@nestjs/common"
+import { Controller, Post, Body, Req, UnauthorizedException, UseGuards, BadRequestException, HttpException, HttpStatus } from "@nestjs/common"
 import { AuthService } from "./auth.service"
 import { UserService } from "src/user/user.service"
 import * as bcrypt from "bcrypt"
@@ -40,8 +29,8 @@ export class AuthController {
   @Post("register")
   async register(@Body() body: UserDto): Promise<{ message: string }> {
     // vérif que body.email existe pas déjà
-    await this.userService.findByEmail(body.email)
-
+    const user = await this.userService.findByEmail(body.email)
+    if (user) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
     // insertion du user
     await this.userService.create(body)
 
@@ -57,6 +46,7 @@ export class AuthController {
     // verification que body.email existe en base
     const foundUser = await this.userService.findByEmail(body.email)
     // verification que body.password = user.password
+    if (!foundUser) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
     const compare = await bcrypt.compare(body.password, foundUser.password)
     if (!compare) throw new BadRequestException("Credentials don't match")
 
@@ -137,6 +127,7 @@ export class AuthController {
   @Post("resetToken")
   async resetToken(@Body() body: UserMailDto): Promise<void> {
     const foundUser = await this.userService.findByEmail(body.email)
+    if (!foundUser) throw new HttpException("Bad Request", HttpStatus.BAD_REQUEST)
     const payload: Payload = { sub: foundUser.id, level: foundUser.role.level }
     const reset_token: string = await this.jwtService.signAsync(payload, { expiresIn: process.env.RESET_EXPIRE_TIME })
     await this.authService.createOrUpdateToken({ userId: foundUser.id, type: "RESET" }, { token: reset_token, type: "RESET", userId: foundUser.id })

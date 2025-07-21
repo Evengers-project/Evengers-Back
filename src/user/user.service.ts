@@ -12,8 +12,9 @@ export class UserService {
     return this.prisma.user.findUniqueOrThrow({ where: { id } })
   }
 
-  async findByEmail(email: string): Promise<User & { role: Role }> {
-    return this.prisma.user.findUniqueOrThrow({
+  // cas spécifique ou on ne peux pas de throw pour l'authentification
+  async findByEmail(email: string): Promise<(User & { role: Role }) | null> {
+    return this.prisma.user.findUnique({
       where: { email },
       include: {
         role: true,
