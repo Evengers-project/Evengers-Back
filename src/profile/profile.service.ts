@@ -33,8 +33,8 @@ export class ProfileService {
     return this.prisma.profile.findUniqueOrThrow({ where: { userId } })
   }
 
-  async findAvailableUsersByEvent(event: Event): Promise<Pick<Profile, "userId" | "firstname" | "lastname">[]> {
-    return this.prisma.profile.findMany({
+  async findAvailableUsersByEvent(event: Event): Promise<(Pick<Profile, "userId" | "firstname" | "lastname"> & { availabilityId: number | null })[]> {
+    const profiles = await this.prisma.profile.findMany({
       where: {
         user: {
           availabilities: {
@@ -43,14 +43,44 @@ export class ProfileService {
               endDate: { gte: event.endDate },
             },
           },
+          // Exclure les users qui ont déjà une assignation sur la date de l'évènement
+          userHasEventAndAbilities: {
+            none: {
+              availability: {
+                startDate: { lte: event.startDate },
+                endDate: { gte: event.endDate },
+              },
+            },
+          },
         },
       },
       select: {
         userId: true,
         firstname: true,
         lastname: true,
+        user: {
+          select: {
+            availabilities: {
+              where: {
+                startDate: { lte: event.startDate },
+                endDate: { gte: event.endDate },
+              },
+              select: {
+                id: true,
+              },
+              take: 1,
+            },
+          },
+        },
       },
     })
+
+    return profiles.map((profile) => ({
+      userId: profile.userId,
+      firstname: profile.firstname,
+      lastname: profile.lastname,
+      availabilityId: profile.user.availabilities[0]?.id ?? null,
+    }))
   }
 
   async create(
