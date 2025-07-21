@@ -24,15 +24,27 @@ export class CreateEventDto {
   @IsNotEmpty()
   eventPicture: string
 
-  @IsBoolean()
-  @IsNotEmpty()
-  published: boolean
-
   @IsNumber()
   @IsNotEmpty()
-  addressId: number
+  organizer: number
 
   @IsNumber()
   @IsNotEmpty()
   typeId: number
+
+  @IsString()
+  @IsNotEmpty()
+  address: string
+
+  @IsString()
+  @IsNotEmpty()
+  city: string
+
+  @IsString()
+  @IsNotEmpty()
+  country: string
+
+  @IsString()
+  @IsNotEmpty()
+  zipCode: string
 }

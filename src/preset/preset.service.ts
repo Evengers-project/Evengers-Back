@@ -18,6 +18,10 @@ export class PresetService {
     })
   }
 
+  async findByType(typeId: number): Promise<Preset[]> {
+    return this.prisma.preset.findMany({ where: { typeId: typeId } })
+  }
+
   async create(dto: CreatePresetDto): Promise<void> {
     await this.prisma.preset.create({
       data: {

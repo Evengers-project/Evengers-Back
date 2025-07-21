@@ -12,6 +12,10 @@ export class AddressService {
     return this.prisma.address.findUniqueOrThrow({ where: { id } })
   }
 
+  async findOne(city, country, zipCode, address): Promise<Address | null> {
+    return this.prisma.address.findFirst({ where: { city, country, zipCode, location: address } })
+  }
+
   async create(data: CreateAddressDto): Promise<Address> {
     return this.prisma.address.create({ data })
   }

@@ -11,6 +11,7 @@ import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Event } from "@prisma/client"
+import { AddressService } from "src/address/address.service"
 
 @Controller("event")
 export class EventController {
@@ -19,6 +20,7 @@ export class EventController {
     private readonly eventHasAbilityService: EventHasAbilityService,
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
+    private readonly address: AddressService,
   ) {}
 
   @RoleLevel(20)
@@ -36,11 +38,24 @@ export class EventController {
 
   @RoleLevel(70)
   @Post("create")
-  async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<void> {
-    //Ajout de l'évènement
-    const eventCreate = await this.eventService.create(body)
+  async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<Pick<Event, "id">> {
+    const { city, country, address, zipCode, organizer, ...new_data } = body
+    const addressInfo = { city, country, zipCode, location: address }
+    //check si addresse existe deja sinon la rajouter et recup l'id
+    const response = await this.address.findOne(city, country, zipCode, address)
+    let addressId
+    if (response) {
+      addressId = { id: response.id }
+    } else {
+      addressId = await this.address.create(addressInfo)
+    }
+    const eventComplete = { ...new_data, addressId: addressId.id }
+    //Ajout de l'évènement avec address id et typeid
+    const eventCreate = await this.eventService.create(eventComplete)
     //Ajout de l'organisateur en base
-    await this.userHasEventService.create({ eventId: eventCreate.id, userId: req.user.sub })
+    await this.userHasEventService.create({ eventId: eventCreate.id, userId: organizer })
+
+    return { id: eventCreate.id }
   }
 
   @RoleLevel(70)
