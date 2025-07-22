@@ -31,6 +31,12 @@ export class EventController {
   }
 
   @RoleLevel(20)
+  @Get("registered")
+  async findByRegistered(@Query("user", ParseIntPipe) userId: number): Promise<Event[] | null> {
+    return this.eventService.findByRegistered(userId)
+  }
+
+  @RoleLevel(20)
   @Get(":id")
   async findById(@Param("id", ParseIntPipe) id: number): Promise<Event | null> {
     return this.eventService.findById(id)

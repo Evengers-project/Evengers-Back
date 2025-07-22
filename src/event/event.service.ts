@@ -20,9 +20,7 @@ export class EventService {
         startDate: { gte: filter?.startDate },
         endDate: { lte: filter?.endDate },
         userHasEvents: {
-          some: {
-            userId: filter?.organizer,
-          },
+          some: { userId: filter?.organizer },
         },
       },
       include: { type: true, address: true },
@@ -34,7 +32,40 @@ export class EventService {
   }
 
   async findById(id: number): Promise<Event> {
-    return this.prisma.event.findUniqueOrThrow({ where: { id } })
+    return this.prisma.event.findUniqueOrThrow({
+      where: { id },
+      include: {
+        type: true,
+        address: true,
+        userHasEvents: {
+          where: { eventId: id },
+          include: {
+            user: {
+              include: { profile: true },
+            },
+          },
+        },
+      },
+    })
+  }
+
+  async findByRegistered(userId: number): Promise<Event[]> {
+    return this.prisma.event.findMany({
+      where: {
+        userHasEventAndAbilities: {
+          some: { userId: userId },
+        },
+      },
+      include: {
+        type: true,
+        address: true,
+        userHasEventAndAbilities: {
+          include: {
+            user: true,
+          },
+        },
+      },
+    })
   }
 
   async create(data: CreateEventServiceDto): Promise<Event> {
