@@ -30,7 +30,7 @@ export async function seedUsers() {
     create: {
       email: "organisateur@gmail.com",
       password: await bcrypt.hash("AZERTY123", 10),
-      roleId: 3,
+      roleId: 4,
       status: "VALIDATED",
     },
   })
@@ -40,7 +40,7 @@ export async function seedUsers() {
     create: {
       email: "admin@gmail.com",
       password: await bcrypt.hash("AZERTY123", 10),
-      roleId: 4,
+      roleId: 5,
       status: "VALIDATED",
     },
   })
