@@ -37,6 +37,8 @@ export class UserService {
   }
 
   // UPDATE
-
+  async update(data: Partial<UserDto>, id: number): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data })
+  }
   // DELETE
 }

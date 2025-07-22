@@ -1,7 +1,8 @@
-import { Controller, Get, Param, ParseIntPipe } from "@nestjs/common"
+import { Body, Controller, Get, Param, ParseIntPipe, Patch } from "@nestjs/common"
 import { UserService } from "./user.service"
 import { User } from "@prisma/client"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
+import { UserDto } from "./dto/UserDto"
 
 @Controller("user")
 export class UserController {
@@ -17,7 +18,11 @@ export class UserController {
 
   // CREATE
 
-  // UPDATE
+  @RoleLevel(10)
+  @Patch(":id")
+  async update(@Param("id", ParseIntPipe) id: number, @Body() data: Partial<UserDto>): Promise<void> {
+    return this.userService.update(data, id)
+  }
 
   // DELETE
 }

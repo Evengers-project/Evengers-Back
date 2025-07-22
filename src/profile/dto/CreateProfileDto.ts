@@ -1,4 +1,4 @@
-import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
+import { IsArray, IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
 import { CreateAddressDto } from "src/address/dto/CreateAddressDto"
 
 export class CreateProfileDto extends CreateAddressDto {
@@ -22,9 +22,9 @@ export class CreateProfileDto extends CreateAddressDto {
   @IsOptional()
   profilePicture: string
 
-  @IsNumber()
-  @IsNotEmpty()
-  associationId: number
+  @IsArray()
+  @IsNumber({}, { each: true })
+  associations: number[]
 }
 
 export class CreateProfileDtoPayload extends CreateProfileDto {
