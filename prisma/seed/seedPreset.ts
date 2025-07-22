@@ -1,5 +1,4 @@
 import { PrismaClient } from "@prisma/client"
-import { seedTypes } from "./seedTypes"
 
 const prisma = new PrismaClient()
 
@@ -28,14 +27,3 @@ export async function seedPresets() {
     },
   })
 }
-
-async function main() {
-  await seedTypes()
-  await seedPresets()
-}
-
-main()
-  .catch((e) => console.error(e))
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
