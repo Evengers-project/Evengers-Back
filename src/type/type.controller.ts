@@ -8,12 +8,16 @@ import { Type } from "@prisma/client"
 export class TypeController {
   constructor(private readonly typeService: TypeService) {}
 
-  // FIND ONE
-
   @RoleLevel(20)
   @Get()
   async findAll(): Promise<Type[]> {
     return this.typeService.findAll()
+  }
+
+  @RoleLevel(20)
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Type> {
+    return this.typeService.findById(id)
   }
 
   @RoleLevel(99)
