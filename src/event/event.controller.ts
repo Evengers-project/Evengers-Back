@@ -12,6 +12,8 @@ import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decora
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
+import { UserService } from "src/user/user.service"
+import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
 
 @Controller("event")
 export class EventController {
@@ -28,6 +30,12 @@ export class EventController {
   async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
     //Va chercher tous les events avec les filtres optionnels
     return this.eventService.findAll(filter)
+  }
+
+  @RoleLevel(20)
+  @Get("registered")
+  async findByRegistered(@Query("user", ParseIntPipe) userId: number): Promise<Event[] | null> {
+    return this.eventService.findByRegistered(userId)
   }
 
   @RoleLevel(20)
@@ -58,13 +66,8 @@ export class EventController {
     return { id: eventCreate.id }
   }
 
-  @RoleLevel(70)
-  @Post(":id/assignment/publish")
-  async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
-    await this.eventHasAbilityService.create({
-      eventId: eventId,
-      abilityId: userAssignment.abilityId,
-    })
+  private async assignUsersInTasks(eventId: number, userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    await this.eventHasAbilityService.create(eventId, { abilityIds: userAssignment.abilityIds })
     const { assignments } = userAssignment
 
     // Vérifier que chaque userId n'apparait qu'une seule fois pour cet event
@@ -80,22 +83,45 @@ export class EventController {
     if (uniqueAbilityIds.size !== abilityIds.length) {
       throw new HttpException("Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement", HttpStatus.BAD_REQUEST)
     }
-    await this.userHasEventAndAbilityService.create(userAssignment)
+    await this.userHasEventAndAbilityService.create(eventId, userAssignment)
+  }
+
+  @RoleLevel(70)
+  @NoCheckOwnership()
+  @Post(":id/assignment/publish")
+  async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    await this.assignUsersInTasks(eventId, userAssignment)
     await this.eventService.updatePublished(eventId)
   }
 
   @RoleLevel(70)
+  @NoCheckOwnership()
   @Post(":id/assignment/save")
   async saveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
-    await this.eventHasAbilityService.create({
-      eventId: eventId,
-      abilityId: userAssignment.abilityId,
-    })
-    await this.userHasEventAndAbilityService.create(userAssignment)
+    await this.assignUsersInTasks(eventId, userAssignment)
   }
 
   @RoleLevel(70)
-  @CheckOwnership("findById", EventService)
+  @NoCheckOwnership()
+  @Patch(":id/assignment/publish")
+  async updateAndPublishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    await this.eventHasAbilityService.delete(eventId)
+    await this.userHasEventAndAbilityService.delete(eventId)
+    await this.assignUsersInTasks(eventId, userAssignment)
+    await this.eventService.updatePublished(eventId)
+  }
+
+  @RoleLevel(70)
+  @NoCheckOwnership()
+  @Patch(":id/assignment/save")
+  async updateAndSaveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    await this.eventHasAbilityService.delete(eventId)
+    await this.userHasEventAndAbilityService.delete(eventId)
+    await this.assignUsersInTasks(eventId, userAssignment)
+  }
+
+  @RoleLevel(70)
+  @CheckOwnership("findById", UserService)
   @Patch(":id")
   async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
     await this.eventService.update(id, body)

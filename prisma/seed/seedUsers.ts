@@ -18,7 +18,7 @@ export async function seedUsers() {
     where: { id: 2 },
     update: {},
     create: {
-      email: "benevole@gmail.com",
+      email: "membre@gmail.com",
       password: await bcrypt.hash("AZERTY123", 10),
       roleId: 2,
       status: "VALIDATED",
@@ -28,7 +28,7 @@ export async function seedUsers() {
     where: { id: 3 },
     update: {},
     create: {
-      email: "organisateur@gmail.com",
+      email: "benevole@gmail.com",
       password: await bcrypt.hash("AZERTY123", 10),
       roleId: 4,
       status: "VALIDATED",
@@ -38,6 +38,19 @@ export async function seedUsers() {
     where: { id: 4 },
     update: {},
     create: {
+      email: "organisateur@gmail.com",
+      password: await bcrypt.hash("AZERTY123", 10),
+      roleId: 5,
+      status: "VALIDATED",
+    },
+  })
+<<<<<<< HEAD
+}
+=======
+  await prisma.user.upsert({
+    where: { id: 5 },
+    update: {},
+    create: {
       email: "admin@gmail.com",
       password: await bcrypt.hash("AZERTY123", 10),
       roleId: 5,
@@ -45,3 +58,4 @@ export async function seedUsers() {
     },
   })
 }
+>>>>>>> develop
