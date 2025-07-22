@@ -13,8 +13,6 @@ export class AbilityController {
     private readonly presetService: PresetService,
   ) {}
 
-  // FIND ONE
-
   @RoleLevel(70)
   @Get("byPreset")
   async findAbilitiesByPresetId(@Query("presetId", ParseIntPipe) presetId: number): Promise<Ability[]> {
@@ -26,6 +24,12 @@ export class AbilityController {
   @Get()
   async findAll(): Promise<Ability[]> {
     return this.abilityService.findAll()
+  }
+
+  @RoleLevel(20)
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Ability> {
+    return this.abilityService.findById(id)
   }
 
   @RoleLevel(99)
