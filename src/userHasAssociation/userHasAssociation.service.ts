@@ -20,7 +20,13 @@ export class UserHasAssociationService {
     })
   }
 
-  async create(data: { userId: number; associationId: number }): Promise<void> {
-    await this.prisma.userHasAssociation.create({ data })
+  async create(data: { userId: number; associationsId: number[] }): Promise<void> {
+    await this.prisma.userHasAssociation.createMany({
+      data: data.associationsId.map((id) => ({
+        userId: data.userId,
+        associationId: id,
+      })),
+      skipDuplicates: true,
+    })
   }
 }
