@@ -58,9 +58,7 @@ export class EventController {
     return { id: eventCreate.id }
   }
 
-  @RoleLevel(70)
-  @Post(":id/assignment/publish")
-  async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+  private async assignUsersInTasks(eventId: number, userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     await this.eventHasAbilityService.create({
       eventId: eventId,
       abilityId: userAssignment.abilityId,
@@ -81,17 +79,23 @@ export class EventController {
       throw new HttpException("Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement", HttpStatus.BAD_REQUEST)
     }
     await this.userHasEventAndAbilityService.create(userAssignment)
+  }
+
+  @RoleLevel(70)
+  @Post(":id/assignment/publish")
+  async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
+    await this.assignUsersInTasks(eventId, userAssignment)
     await this.eventService.updatePublished(eventId)
   }
+
+  // @RoleLevel(70)
+  // @Put(":id/asignment/publish")
+  // async 
 
   @RoleLevel(70)
   @Post(":id/assignment/save")
   async saveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
-    await this.eventHasAbilityService.create({
-      eventId: eventId,
-      abilityId: userAssignment.abilityId,
-    })
-    await this.userHasEventAndAbilityService.create(userAssignment)
+    await this.assignUsersInTasks(eventId, userAssignment)
   }
 
   @RoleLevel(70)
