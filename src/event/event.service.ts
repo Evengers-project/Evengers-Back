@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
-import { Event } from "@prisma/client"
+import { Ability, Event } from "@prisma/client"
 import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
 
 @Injectable()
@@ -47,6 +47,29 @@ export class EventService {
         },
       },
     })
+  }
+
+  async findAssignmentById(
+    eventId: number,
+  ): Promise<{ abilities: Ability[]; assignments: { userId: number; abilityId: number; availabilityId: number }[] }> {
+    // On récupère toutes les abilityIds liées à l'événement
+    const eventHasAbilities = await this.prisma.eventHasAbility.findMany({
+      where: { eventId },
+      include: { ability: true },
+    })
+    // On récupère tous les users assignés pour cet event
+    const userAbilities = await this.prisma.userHasEventAndAbility.findMany({
+      where: { eventId },
+      select: {
+        userId: true,
+        abilityId: true,
+        availabilityId: true,
+      },
+    })
+    // création d'un tableau avec seulement les id sans clés abilityId
+    const abilities = eventHasAbilities.map((e) => e.ability)
+
+    return { abilities, assignments: userAbilities }
   }
 
   async findByRegistered(userId: number): Promise<Event[]> {

@@ -10,7 +10,7 @@ import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CheckOwnership } from "src/utils/decorators/role/check-ownership.decorator"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
-import { Event } from "@prisma/client"
+import { Ability, Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
 import { UserService } from "src/user/user.service"
 import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
@@ -36,6 +36,14 @@ export class EventController {
   @Get("registered")
   async findByRegistered(@Query("user", ParseIntPipe) userId: number): Promise<Event[] | null> {
     return this.eventService.findByRegistered(userId)
+  }
+
+  @RoleLevel(70)
+  @Get(":id/assignment")
+  async findAssignmentById(
+    @Param("id", ParseIntPipe) eventId: number,
+  ): Promise<{ abilities: Ability[]; assignments: { userId: number; abilityId: number; availabilityId: number }[] }> {
+    return await this.eventService.findAssignmentById(eventId)
   }
 
   @RoleLevel(20)
