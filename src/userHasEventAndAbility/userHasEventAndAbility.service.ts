@@ -35,8 +35,8 @@ export class UserHasEventAndAbilityService {
     return average
   }
 
-  async create(data: CreateUserHasEventAndAbilityDto): Promise<void> {
-    const { eventId, assignments } = data
+  async create(eventId: number, data: CreateUserHasEventAndAbilityDto): Promise<void> {
+    const { assignments } = data
 
     await this.prisma.userHasEventAndAbility.createMany({
       data: assignments.map(({ userId, abilityId, availabilityId }) => ({
@@ -53,20 +53,9 @@ export class UserHasEventAndAbilityService {
     return this.prisma.userHasEventAndAbility.findMany({ where: { userId } })
   }
 
-  async remove() {
-    // try {
-    //   await this.prisma.userHasEventAndAbility.delete({
-    //     where: {
-    //       userId_eventId_abilityId: {
-    //         userId: data.userId,
-    //         eventId: data.eventId,
-    //         abilityId: data.abilityId,
-    //       },
-    //     },
-    //   })
-    //   return { success: true, message: "User deleted successfully" }
-    // } catch(error) {
-    //   return { success: false, message: error.message }
-    // }
+  async delete(eventId: number): Promise<void> {
+    await this.prisma.userHasEventAndAbility.deleteMany({
+      where: { eventId },
+    })
   }
 }
