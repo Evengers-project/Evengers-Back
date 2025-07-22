@@ -36,7 +36,20 @@ export class EventService {
   async findById(id: number): Promise<Event> {
     return this.prisma.event.findUniqueOrThrow({
       where: { id },
-      include: { type: true, address: true, userHasEvents: { where: { eventId: id }, include: { user: { include: { profile: true } } } } },
+      include: {
+        type: true,
+        address: true,
+        userHasEvents: {
+          where: { eventId: id },
+          include: {
+            user: {
+              include: {
+                profile: true,
+              },
+            },
+          },
+        },
+      },
     })
   }
 
