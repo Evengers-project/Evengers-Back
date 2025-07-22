@@ -51,4 +51,16 @@ export async function seedProfiles() {
       userId: 4,
     },
   })
+  await prisma.profile.upsert({
+    where: { id: 5 },
+    update: {},
+    create: {
+      firstname: "Admin",
+      lastname: "Admin",
+      birthdate: new Date("2000-01-31"),
+      phone: "1234567890",
+      addressId: 2,
+      userId: 5,
+    },
+  })
 }
