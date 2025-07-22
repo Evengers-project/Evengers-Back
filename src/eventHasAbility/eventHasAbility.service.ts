@@ -15,10 +15,10 @@ export class EventHasAbilityService {
     return count === abilityIds.length
   }
 
-  async create(createEventHasAbilityDto: CreateEventHasAbilityDto): Promise<void> {
-    const { eventId, abilityId } = createEventHasAbilityDto
+  async create(eventId: number, createEventHasAbilityDto: CreateEventHasAbilityDto): Promise<void> {
+    const { abilityIds } = createEventHasAbilityDto
     await this.prisma.eventHasAbility.createMany({
-      data: abilityId.map((id) => ({
+      data: abilityIds.map((id) => ({
         eventId,
         abilityId: id,
       })),
@@ -26,7 +26,9 @@ export class EventHasAbilityService {
     })
   }
 
-  // UPDATE
-
-  // DELETE
+  async delete(eventId: number): Promise<void> {
+    await this.prisma.eventHasAbility.deleteMany({
+      where: { eventId },
+    })
+  }
 }

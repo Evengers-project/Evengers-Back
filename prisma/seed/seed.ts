@@ -61,8 +61,8 @@ async function main() {
   await seedUserHasNotification()
   await seedAvailabilities()
   await seedUserHasEvent()
-  await seedPresets()
   await seedUserHasEventAndAbility()
+  await seedPresets()
 
   // les autres fonctions d'insert dans la BDD
 }

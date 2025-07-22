@@ -9,14 +9,6 @@ export class EventHasAbilityController {
 
   // FIND
 
-  @RoleLevel(70)
-  @Post()
-  async create(@Body() createEventHasAbilityDto: CreateEventHasAbilityDto): Promise<void> {
-    const { abilityId } = createEventHasAbilityDto
-    await this.eventHasAbilityService.findAbilitiesExist(abilityId)
-    await this.eventHasAbilityService.create(createEventHasAbilityDto)
-  }
-
   // UPDATE
 
   // DELETE
