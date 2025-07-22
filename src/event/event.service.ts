@@ -52,14 +52,14 @@ export class EventService {
   async findByRegistered(userId: number): Promise<Event[]> {
     return this.prisma.event.findMany({
       where: {
-        UserHasEventAndAbility: {
+        userHasEventAndAbilities: {
           some: { userId: userId },
         },
       },
       include: {
         type: true,
         address: true,
-        UserHasEventAndAbility: {
+        userHasEventAndAbilities: {
           include: {
             user: true,
           },
