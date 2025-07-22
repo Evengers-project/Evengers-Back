@@ -44,9 +44,6 @@ export async function seedUsers() {
       status: "VALIDATED",
     },
   })
-<<<<<<< HEAD
-}
-=======
   await prisma.user.upsert({
     where: { id: 5 },
     update: {},
@@ -58,4 +55,3 @@ export async function seedUsers() {
     },
   })
 }
->>>>>>> develop
