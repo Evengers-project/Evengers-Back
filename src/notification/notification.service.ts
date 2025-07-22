@@ -24,8 +24,16 @@ export class NotificationService {
 
   async updateStatus(id: number): Promise<void> {
     const notif = await this.prisma.userHasNotification.findFirst({ where: { notificationId: id } })
-    if (notif?.isRead) {
-      notif.isRead = await this.prisma.userHasNotification.update()
+    if (notif) {
+      await this.prisma.userHasNotification.update({
+        where: {
+          notificationId_userId: {
+            notificationId: notif.notificationId,
+            userId: notif.userId,
+          },
+        },
+        data: { isRead: !notif.isRead },
+      })
     }
   }
 

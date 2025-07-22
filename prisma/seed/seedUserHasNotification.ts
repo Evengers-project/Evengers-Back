@@ -22,11 +22,11 @@ export async function seedUserHasNotification() {
     },
   })
   await prisma.userHasNotification.upsert({
-    where: { notificationId_userId: { userId: 2, notificationId: 1 } },
+    where: { notificationId_userId: { userId: 2, notificationId: 3 } },
     update: {},
     create: {
-      userId: 4,
-      notificationId: 1,
+      userId: 2,
+      notificationId: 3,
       isRead: false,
     },
   })
