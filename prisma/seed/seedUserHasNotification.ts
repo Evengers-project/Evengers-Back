@@ -7,7 +7,7 @@ export async function seedUserHasNotification() {
     where: { notificationId_userId: { userId: 1, notificationId: 1 } },
     update: {},
     create: {
-      userId: 1,
+      userId: 4,
       notificationId: 1,
       isRead: false,
     },
@@ -16,7 +16,7 @@ export async function seedUserHasNotification() {
     where: { notificationId_userId: { userId: 1, notificationId: 2 } },
     update: {},
     create: {
-      userId: 1,
+      userId: 4,
       notificationId: 2,
       isRead: true,
     },
@@ -25,7 +25,7 @@ export async function seedUserHasNotification() {
     where: { notificationId_userId: { userId: 2, notificationId: 1 } },
     update: {},
     create: {
-      userId: 2,
+      userId: 4,
       notificationId: 1,
       isRead: false,
     },

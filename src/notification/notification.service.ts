@@ -1,18 +1,33 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { CreateNotificationDto } from "./dto/CreateNotificationDto"
+import { Notification } from "@prisma/client"
 
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // FIND
+  async find(userId: number): Promise<Notification[]> {
+    return this.prisma.notification.findMany({
+      where: {
+        userHasNotifications: {
+          some: { userId: userId },
+        },
+      },
+      include: { userHasNotifications: { where: { userId } } },
+    })
+  }
 
   async create(data: CreateNotificationDto): Promise<void> {
     await this.prisma.notification.create({ data })
   }
 
-  // UPDATE
+  async updateStatus(id: number): Promise<void> {
+    const notif = await this.prisma.userHasNotification.findFirst({ where: { notificationId: id } })
+    if (notif?.isRead) {
+      notif.isRead = await this.prisma.userHasNotification.update()
+    }
+  }
 
   // DELETE
 }
