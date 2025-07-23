@@ -1,6 +1,6 @@
-import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator"
+import { IsBoolean, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString } from "class-validator"
 
-export class UpdateEventDto {
+export class UpdateEventFormDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
@@ -10,6 +10,16 @@ export class UpdateEventDto {
   @IsString()
   @IsNotEmpty()
   description?: string
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  startDate: string
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  endDate: string
 
   @IsOptional()
   @IsNumber()
@@ -31,7 +41,37 @@ export class UpdateEventDto {
   addressId?: number
 
   @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  address: string
+
+  @IsOptional()
+  @IsNumber()
+  @IsNotEmpty()
+  city: string
+
+  @IsOptional()
+  @IsNumber()
+  @IsNotEmpty()
+  zipCode: number
+
+  @IsOptional()
+  @IsNumber()
+  @IsNotEmpty()
+  country: string
+
+  @IsOptional()
   @IsNumber()
   @IsNotEmpty()
   typeId?: number
+}
+
+export class UpdateEventDto {
+  @IsNumber()
+  @IsNotEmpty()
+  id: number
+
+  @IsObject()
+  @IsNotEmpty()
+  form: UpdateEventFormDto
 }
