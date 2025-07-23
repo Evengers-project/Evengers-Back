@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { UpdatePresetDto } from "./dto/UpdatePresetDto"
-import { Preset, Prisma } from "@prisma/client"
+import { Ability, Preset, Prisma, Type } from "@prisma/client"
 
 @Injectable()
 export class PresetService {
@@ -16,6 +16,23 @@ export class PresetService {
     return this.prisma.preset.findMany({
       include: { type: true, abilities: true },
     })
+  }
+
+  async findOneWithAbilities(id: number): Promise<Preset & { type: Type; abilities: Ability[] }> {
+    const { abilities, ...preset } = await this.prisma.preset.findUniqueOrThrow({
+      where: { id },
+      include: {
+        type: true,
+        abilities: {
+          include: { ability: true },
+        },
+      },
+    })
+
+    return {
+      ...preset,
+      abilities: abilities.map((presetHasAbility) => presetHasAbility.ability),
+    }
   }
 
   async findByType(typeId: number): Promise<Preset[]> {
