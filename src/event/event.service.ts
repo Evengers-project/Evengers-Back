@@ -49,9 +49,10 @@ export class EventService {
     })
   }
 
-  async findAssignmentById(
-    eventId: number,
-  ): Promise<{ abilities: Ability[]; assignments: { userId: number; abilityId: number; availabilityId: number }[] }> {
+  async findAssignmentById(eventId: number): Promise<{
+    abilities: Ability[]
+    assignments: { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }[]
+  }> {
     // On récupère toutes les abilityIds liées à l'événement
     const eventHasAbilities = await this.prisma.eventHasAbility.findMany({
       where: { eventId },
@@ -64,12 +65,40 @@ export class EventService {
         userId: true,
         abilityId: true,
         availabilityId: true,
+        user: {
+          select: {
+            profile: {
+              select: {
+                firstname: true,
+                lastname: true,
+              },
+            },
+          },
+        },
       },
     })
-    // création d'un tableau avec seulement les id sans clés abilityId
+    // Regroupement par abilityId
+    const groupedAssignmentsByAbility: Record<
+      number,
+      { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }
+    > = {}
+
+    userAbilities.forEach((ua) => {
+      const abilityId = ua.abilityId
+      if (!groupedAssignmentsByAbility[abilityId]) {
+        groupedAssignmentsByAbility[abilityId] = { ability_id: abilityId, users: [] }
+      }
+      groupedAssignmentsByAbility[abilityId].users.push({
+        userId: ua.userId,
+        availabilityId: ua.availabilityId,
+        firstname: ua.user.profile?.firstname,
+        lastname: ua.user.profile?.lastname,
+      })
+    })
+
     const abilities = eventHasAbilities.map((e) => e.ability)
 
-    return { abilities, assignments: userAbilities }
+    return { abilities, assignments: Object.values(groupedAssignmentsByAbility) }
   }
 
   async findByRegistered(userId: number): Promise<Event[]> {
