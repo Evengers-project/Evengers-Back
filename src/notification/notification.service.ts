@@ -7,7 +7,7 @@ import { Notification } from "@prisma/client"
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async find(userId: number): Promise<Notification[]> {
+  async findAllById(userId: number): Promise<Notification[]> {
     return this.prisma.notification.findMany({
       where: {
         userHasNotifications: {

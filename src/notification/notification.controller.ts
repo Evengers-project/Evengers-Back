@@ -10,8 +10,8 @@ export class NotificationController {
 
   @RoleLevel(20)
   @Get(":id")
-  async find(@Param("id", ParseIntPipe) userId: number): Promise<Notification[]> {
-    return this.notificationService.find(userId)
+  async findAllById(@Param("id", ParseIntPipe) userId: number): Promise<Notification[]> {
+    return this.notificationService.findAllById(userId)
   }
 
   @RoleLevel(70)
