@@ -18,8 +18,6 @@ export class AddressController {
   @Post()
   async create(@Body() createAddressDto: CreateAddressDto): Promise<void> {
     await this.addressService.create(createAddressDto)
-    const {geoLoc} = createAddressDto
-    if (geoLoc) return await firstValueFrom(await this.natsService.send("create-location", geoLoc))
   }
 
   // @RoleLevel(20)

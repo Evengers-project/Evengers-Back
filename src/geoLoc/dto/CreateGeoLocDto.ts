@@ -7,7 +7,11 @@ export class CreateGeoLocDto {
 
   @IsNumber()
   @IsNotEmpty()
-  objetctId: number
+  objectId: number
+
+  @IsNumber()
+  @IsNotEmpty()
+  addressId: number
 
   @IsNotEmpty()
   location: {
