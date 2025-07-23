@@ -43,15 +43,6 @@ export class ProfileService {
               endDate: { gte: event.endDate },
             },
           },
-          // Exclure les users qui ont déjà une assignation sur la date de l'évènement
-          userHasEventAndAbilities: {
-            none: {
-              availability: {
-                startDate: { lte: event.startDate },
-                endDate: { gte: event.endDate },
-              },
-            },
-          },
         },
       },
       select: {
