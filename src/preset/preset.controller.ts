@@ -22,9 +22,15 @@ export class PresetController {
   }
 
   @RoleLevel(70)
-  @Get(":id")
+  @Get("/type/:id")
   async findByType(@Param("id", ParseIntPipe) id: number): Promise<Preset[]> {
     return this.presetService.findByType(id)
+  }
+
+  @RoleLevel(70)
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Preset> {
+    return this.presetService.findById(id)
   }
 
   @RoleLevel(99)

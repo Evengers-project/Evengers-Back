@@ -8,7 +8,7 @@ import { Preset, Prisma } from "@prisma/client"
 export class PresetService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async find(id: number): Promise<Preset> {
+  async findById(id: number): Promise<Preset> {
     return this.prisma.preset.findUniqueOrThrow({ where: { id } })
   }
 
