@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from "@nestjs/common"
 import { CreateNotificationDto } from "./dto/CreateNotificationDto"
 import { NotificationService } from "./notification.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
@@ -26,7 +26,9 @@ export class NotificationController {
     return this.notificationService.updateStatus(id)
   }
 
-  //UPDATE
-
-  //DELETE
+  @RoleLevel(20)
+  @Delete()
+  async delete(@Body() body: { id: number; userId: number }): Promise<void> {
+    return this.notificationService.delete(body.id, body.userId)
+  }
 }

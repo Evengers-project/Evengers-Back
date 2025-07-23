@@ -37,5 +37,19 @@ export class NotificationService {
     }
   }
 
-  // DELETE
+  async delete(id: number, userId: number): Promise<void> {
+    await this.prisma.userHasNotification.delete({
+      where: {
+        notificationId_userId: {
+          notificationId: id,
+          userId: userId,
+        },
+      },
+    })
+    //onCascade si plus personne n'a la notif alors on l'a supprime
+    const notif = await this.prisma.userHasNotification.findFirst({
+      where: { notificationId: id },
+    })
+    if (!notif) await this.prisma.notification.delete({ where: { id } })
+  }
 }
