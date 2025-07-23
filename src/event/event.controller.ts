@@ -95,7 +95,7 @@ export class EventController {
   }
 
   @RoleLevel(70)
-  @NoCheckOwnership()
+  @CheckOwnership("findById", UserService)
   @Post(":id/assignment/publish")
   async publishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     await this.assignUsersInTasks(eventId, userAssignment)
@@ -103,14 +103,14 @@ export class EventController {
   }
 
   @RoleLevel(70)
-  @NoCheckOwnership()
+  @CheckOwnership("findById", UserService)
   @Post(":id/assignment/save")
   async saveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     await this.assignUsersInTasks(eventId, userAssignment)
   }
 
   @RoleLevel(70)
-  @NoCheckOwnership()
+  @CheckOwnership("findById", UserService)
   @Patch(":id/assignment/publish")
   async updateAndPublishEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     await this.eventHasAbilityService.delete(eventId)
@@ -120,7 +120,7 @@ export class EventController {
   }
 
   @RoleLevel(70)
-  @NoCheckOwnership()
+  @CheckOwnership("findById", UserService)
   @Patch(":id/assignment/save")
   async updateAndSaveEvent(@Param("id", ParseIntPipe) eventId: number, @Body() userAssignment: CreateUserHasEventAndAbilityDto): Promise<void> {
     await this.eventHasAbilityService.delete(eventId)
