@@ -9,12 +9,16 @@ import { UpdateRoleDto } from "./dto/UpdateRoleDto"
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
-  // FIND ONE
-
   @RoleLevel(20)
   @Get()
   async findAll(): Promise<Role[]> {
     return this.roleService.findAll()
+  }
+
+  @RoleLevel(20)
+  @Get(":id")
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Role> {
+    return this.roleService.findById(id)
   }
 
   @RoleLevel(99)
