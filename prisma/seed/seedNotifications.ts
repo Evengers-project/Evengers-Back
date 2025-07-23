@@ -23,4 +23,14 @@ export async function seedNotifications() {
       type: "EVENTASSIGNMENT",
     },
   })
+  await prisma.notification.upsert({
+    where: { id: 3 },
+    update: {},
+    create: {
+      name: "Notification 3",
+      description: "Assigné a la tache Barman sur l'évènement 4",
+      priority: "LOW",
+      type: "EVENTASSIGNMENT",
+    },
+  })
 }
