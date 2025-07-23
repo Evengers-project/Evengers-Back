@@ -127,10 +127,23 @@ export class EventController {
   }
 
   @RoleLevel(70)
-  @CheckOwnership("findById", UserService)
-  @Patch(":id")
-  async update(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateEventDto): Promise<void> {
-    await this.eventService.update(id, body)
+  //@CheckOwnership("findById", UserService)
+  @Patch()
+  async update(@Body() body: UpdateEventDto): Promise<void> {
+    //check si addresse deja existante si non la creer
+    const addressExist = await this.address.findOne(body.form.address, body.form.city, body.form.country, body.form.zipCode.toString())
+    if (addressExist) {
+      await this.eventService.update(body.id, body.form)
+    } else {
+      const addressCreate = await this.address.create({
+        location: body.form.address,
+        city: body.form.city,
+        country: body.form.country,
+        zipCode: body.form.zipCode.toString(),
+      })
+      body.form.addressId = addressCreate.id
+      await this.eventService.update(body.id, body.form)
+    }
   }
 
   // DELETE

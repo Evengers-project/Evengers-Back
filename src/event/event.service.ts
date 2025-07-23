@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { UpdateEventDto } from "./dto.ts/UpdateEventDto"
+import { UpdateEventDto, UpdateEventFormDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
@@ -103,10 +103,19 @@ export class EventService {
     return event
   }
 
-  async update(id: number, data: UpdateEventDto): Promise<void> {
+  async update(id: number, data: UpdateEventFormDto): Promise<void> {
     await this.prisma.event.update({
       where: { id },
-      data,
+      data: {
+        name: data.name,
+        type: { connect: { id: Number(data.typeId) } },
+        address: { connect: { id: Number(data.addressId) } },
+        startDate: new Date(data.startDate),
+        endDate: new Date(data.endDate),
+        peopleExpected: Number(data.peopleExpected),
+        description: data.description,
+        eventPicture: data.eventPicture,
+      },
     })
   }
 
