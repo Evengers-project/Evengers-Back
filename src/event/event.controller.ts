@@ -130,7 +130,6 @@ export class EventController {
   //@CheckOwnership("findById", UserService)
   @Patch()
   async update(@Body() body: UpdateEventDto): Promise<void> {
-    console.log(body)
     //check si addresse deja existante si non la creer
     const addressExist = await this.address.findOne(body.form.address, body.form.city, body.form.country, body.form.zipCode.toString())
     if (addressExist) {
