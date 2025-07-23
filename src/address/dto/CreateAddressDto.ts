@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min } from "class-validator"
+import { IsNotEmpty, IsNumber, IsOptional, IsString, Max, Min, ValidateNested } from "class-validator"
+import { CreateGeoLocDto } from "./CreateGeoLocDto"
+import { Type } from "class-transformer"
 
 export class CreateAddressDto {
   @IsString()
@@ -28,4 +30,9 @@ export class CreateAddressDto {
   @Min(-90)
   @Max(90)
   latitude?: number
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateGeoLocDto)
+  geoLoc?: CreateGeoLocDto
 }
