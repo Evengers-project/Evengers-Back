@@ -30,6 +30,6 @@ export class GeoLocController {
   @RoleLevel(20)
   @Post("create")
   async create(@Body() body: CreateGeoLocDto): Promise<void> {
-    return await this.natsService.send("create-location", body)
+    this.natsService.emit("create-location", body)
   }
 }
