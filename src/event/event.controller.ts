@@ -14,6 +14,7 @@ import { Ability, Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
 import { UserService } from "src/user/user.service"
 import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
+import { NatsService } from "src/nats/nats.service"
 
 @Controller("event")
 export class EventController {
@@ -23,12 +24,16 @@ export class EventController {
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
     private readonly address: AddressService,
+    private readonly natsService: NatsService,
   ) {}
 
   @RoleLevel(20)
   @Get()
   async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
     //Va chercher tous les events avec les filtres optionnels
+    const locationRadius = filter?.radius
+    const location = this.natsService.send("search-location-by-coordinates-and-radius", { coordinates: [1, 1], radius: locationRadius, objectType: "event" })
+    console.log(location)
     return this.eventService.findAll(filter)
   }
 
