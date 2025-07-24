@@ -39,14 +39,6 @@ export class AbilityService {
     return abilitiesWithScore
   }
 
-  async create(data: CreateOrUpdateAbilityDto): Promise<void> {
-    await this.prisma.ability.create({ data })
-  }
-
-  async update(id: number, data: CreateOrUpdateAbilityDto): Promise<void> {
-    await this.prisma.ability.update({ where: { id }, data })
-  }
-
   async findAbilitiesByPresetId(presetId: number): Promise<Ability[]> {
     return await this.prisma.ability.findMany({
       where: {
@@ -57,5 +49,13 @@ export class AbilityService {
         },
       },
     })
+  }
+
+  async create(data: CreateOrUpdateAbilityDto): Promise<void> {
+    await this.prisma.ability.create({ data })
+  }
+
+  async update(id: number, data: CreateOrUpdateAbilityDto): Promise<void> {
+    await this.prisma.ability.update({ where: { id }, data })
   }
 }

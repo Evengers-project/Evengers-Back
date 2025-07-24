@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, Param, ParseIntPipe, Patch,
 import { PresetService } from "./preset.service"
 import { CreatePresetDto } from "./dto/CreatePresetDto"
 import { TypeService } from "src/type/type.service"
-import { Preset } from "@prisma/client"
+import { Ability, Preset } from "@prisma/client"
 import { EventHasAbilityService } from "src/eventHasAbility/eventHasAbility.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { UpdatePresetDto } from "./dto/UpdatePresetDto"
@@ -29,8 +29,8 @@ export class PresetController {
 
   @RoleLevel(70)
   @Get(":id")
-  async findById(@Param("id", ParseIntPipe) id: number): Promise<Preset> {
-    return this.presetService.findById(id)
+  async findById(@Param("id", ParseIntPipe) id: number): Promise<Preset & { abilities: Ability[] }> {
+    return this.presetService.findOneWithAbilities(id)
   }
 
   @RoleLevel(99)
