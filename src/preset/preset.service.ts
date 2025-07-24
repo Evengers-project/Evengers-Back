@@ -60,18 +60,18 @@ export class PresetService {
   }
   async update(id: number, dto: UpdatePresetDto): Promise<void> {
     // Déstructuration des champs qu’on peut vouloir mettre à jour
-    const { name, typeId, abilityIds } = dto
+    const { name, typeId, abilityId } = dto
 
     // Construction de l’objet data avec spread conditionnel
     const data: Prisma.PresetUpdateInput = {
       //équivalent à if(name,typeId,ability === condition) => else {}
       ...(name !== undefined ? { name } : {}),
       ...(typeId !== undefined ? { type: { connect: { id: typeId } } } : {}),
-      ...(abilityIds !== undefined
+      ...(abilityId !== undefined
         ? {
             abilities: {
               deleteMany: {},
-              create: abilityIds.map((abilityId) => ({
+              create: abilityId.map((abilityId) => ({
                 ability: { connect: { id: abilityId } },
               })),
             },
