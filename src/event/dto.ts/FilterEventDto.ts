@@ -23,12 +23,7 @@ export class FilterEventDto {
   @IsOptional()
   @IsDateString()
   endDate?: Date
-  
-  //locationCoordinates: {type}
 
-  @IsOptional()
-  @IsNumber()
-  radius: number
 
   //status?: 
 }
