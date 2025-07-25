@@ -2,15 +2,10 @@ import { Body, Controller, Post } from "@nestjs/common"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { CreateAddressDto } from "./dto/CreateAddressDto"
 import { AddressService } from "./address.service"
-import { firstValueFrom } from "rxjs"
-import { NatsService } from "src/nats/nats.service"
 
 @Controller("address")
 export class AddressController {
-  constructor(
-    private readonly addressService: AddressService,
-    private readonly natsService: NatsService,
-  ) {}
+  constructor(private readonly addressService: AddressService) {}
 
   // FIND
 
