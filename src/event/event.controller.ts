@@ -55,7 +55,7 @@ export class EventController {
   @RoleLevel(70)
   @Post("create")
   async create(@Body() body: CreateEventDto, @Req() req: RequestWithPayload): Promise<Pick<Event, "id">> {
-    const { city, country, address, zipCode, organizer, startDate, endDate, ...new_data } = body
+    const { city, country, address, zipCode, organizer, ...new_data } = body
     const addressInfo = { city, country, zipCode, location: address }
     //check si addresse existe deja sinon la rajouter et recup l'id
     const response = await this.address.findOne(city, country, zipCode, address)
@@ -65,9 +65,7 @@ export class EventController {
     } else {
       addressId = await this.address.create(addressInfo)
     }
-    const newStartDate = new Date(startDate)
-    const newEndDate = new Date(endDate)
-    const eventComplete = { ...new_data, addressId: addressId.id, startDate: newStartDate, endDate: newEndDate }
+    const eventComplete = { ...new_data, addressId: addressId.id }
     //Ajout de l'évènement avec address id et typeid
     const eventCreate = await this.eventService.create(eventComplete)
     //Ajout de l'organisateur en base
@@ -126,18 +124,18 @@ export class EventController {
   @Patch()
   async update(@Body() body: UpdateEventDto): Promise<void> {
     //check si addresse deja existante si non la creer
-    const addressExist = await this.address.findOne(body.form.address, body.form.city, body.form.country, body.form.zipCode.toString())
+    const addressExist = await this.address.findOne(body.address, body.city, body.country, body.zipCode.toString())
     if (addressExist) {
-      await this.eventService.update(body.id, body.form, body.typeId)
+      await this.eventService.update(body.id, body)
     } else {
       const addressCreate = await this.address.create({
-        location: body.form.address,
-        city: body.form.city,
-        country: body.form.country,
-        zipCode: body.form.zipCode.toString(),
+        location: body.address,
+        city: body.city,
+        country: body.country,
+        zipCode: body.zipCode.toString(),
       })
-      body.form.addressId = addressCreate.id
-      await this.eventService.update(body.id, body.form, body.typeId)
+      body.addressId = addressCreate.id
+      await this.eventService.update(body.id, body)
     }
   }
 
