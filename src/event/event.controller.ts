@@ -86,7 +86,7 @@ export class EventController {
     }
 
     // Vérifier que seul un userId soit affecté à un abilityId
-    const abilityIds = assignments.map((a) => a.abilityId)
+    const abilityIds = assignments.map((ability) => ability.abilityId)
     const uniqueAbilityIds = new Set(abilityIds)
     if (uniqueAbilityIds.size !== abilityIds.length) {
       throw new HttpException("Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement", HttpStatus.BAD_REQUEST)
