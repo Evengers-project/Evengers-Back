@@ -31,9 +31,6 @@ export class EventController {
   @Get()
   async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
     //Va chercher tous les events avec les filtres optionnels
-    const locationRadius = filter?.radius
-    const location = this.natsService.send("search-location-by-coordinates-and-radius", { coordinates: [1, 1], radius: locationRadius, objectType: "event" })
-    console.log(location)
     return this.eventService.findAll(filter)
   }
 
