@@ -5,10 +5,9 @@ import { EventHasAbilityModule } from "src/eventHasAbility/eventHasAbility.modul
 import { UserHasEventAndAbilityModule } from "src/userHasEventAndAbility/userHasEventAndAbility.module"
 import { UserHasEventModule } from "src/userHasEvent/userHasEvent.module"
 import { AddressModule } from "src/address/address.module"
-import { NatsModule } from "src/nats/nats.module"
 
 @Module({
-  imports: [EventHasAbilityModule, UserHasEventAndAbilityModule, UserHasEventModule, AddressModule, NatsModule],
+  imports: [EventHasAbilityModule, UserHasEventAndAbilityModule, UserHasEventModule, AddressModule],
   exports: [EventService],
   controllers: [EventController],
   providers: [EventService],

@@ -13,8 +13,6 @@ import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
 import { UserService } from "src/user/user.service"
-import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
-import { NatsService } from "src/nats/nats.service"
 
 @Controller("event")
 export class EventController {
@@ -24,7 +22,6 @@ export class EventController {
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
     private readonly address: AddressService,
-    private readonly natsService: NatsService,
   ) {}
 
   @RoleLevel(20)
