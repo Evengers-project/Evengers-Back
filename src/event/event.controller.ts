@@ -124,18 +124,18 @@ export class EventController {
   @Patch()
   async update(@Body() body: UpdateEventDto): Promise<void> {
     //check si addresse deja existante si non la creer
-    const addressExist = await this.address.findOne(body.form.address, body.form.city, body.form.country, body.form.zipCode.toString())
+    const addressExist = await this.address.findOne(body.address, body.city, body.country, body.zipCode.toString())
     if (addressExist) {
-      await this.eventService.update(body.id, body.form)
+      await this.eventService.update(body.id, body)
     } else {
       const addressCreate = await this.address.create({
-        location: body.form.address,
-        city: body.form.city,
-        country: body.form.country,
-        zipCode: body.form.zipCode.toString(),
+        location: body.address,
+        city: body.city,
+        country: body.country,
+        zipCode: body.zipCode.toString(),
       })
-      body.form.addressId = addressCreate.id
-      await this.eventService.update(body.id, body.form)
+      body.addressId = addressCreate.id
+      await this.eventService.update(body.id, body)
     }
   }
 

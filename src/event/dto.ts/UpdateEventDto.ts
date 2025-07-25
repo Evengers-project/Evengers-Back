@@ -61,21 +61,16 @@ export class UpdateEventFormDto {
   country: string
 
   @IsOptional()
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  typeId?: string
+  typeId?: number
 
   @IsOptional()
   preset: string
 }
 
-export class UpdateEventDto {
+export class UpdateEventDto extends UpdateEventFormDto {
   @IsNumber()
   @IsNotEmpty()
   id: number
-
-  @IsNotEmpty()
-  @ValidateNested()
-  @Type(() => UpdateEventFormDto)
-  form: UpdateEventFormDto
 }
