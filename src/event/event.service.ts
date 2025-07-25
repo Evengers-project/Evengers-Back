@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { UpdateEventDto, UpdateEventFormDto } from "./dto.ts/UpdateEventDto"
+import { UpdateEventFormDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
@@ -83,16 +83,16 @@ export class EventService {
       { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }
     > = {}
 
-    userAbilities.forEach((ua) => {
-      const abilityId = ua.abilityId
+    userAbilities.forEach((item) => {
+      const abilityId = item.abilityId
       if (!groupedAssignmentsByAbility[abilityId]) {
         groupedAssignmentsByAbility[abilityId] = { ability_id: abilityId, users: [] }
       }
       groupedAssignmentsByAbility[abilityId].users.push({
-        userId: ua.userId,
-        availabilityId: ua.availabilityId,
-        firstname: ua.user.profile?.firstname,
-        lastname: ua.user.profile?.lastname,
+        userId: item.userId,
+        availabilityId: item.availabilityId,
+        firstname: item.user.profile?.firstname,
+        lastname: item.user.profile?.lastname,
       })
     })
 
