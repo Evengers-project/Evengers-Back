@@ -13,7 +13,6 @@ import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
 import { UserService } from "src/user/user.service"
-import { NoCheckOwnership } from "src/utils/decorators/role/no-check-ownership.decorator"
 
 @Controller("event")
 export class EventController {
@@ -42,7 +41,10 @@ export class EventController {
   @Get(":id/assignment")
   async findAssignmentById(
     @Param("id", ParseIntPipe) eventId: number,
-  ): Promise<{ abilities: Ability[]; assignments: { userId: number; abilityId: number; availabilityId: number }[] }> {
+  ): Promise<{
+    abilities: Ability[]
+    assignments: { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }[]
+  }> {
     return await this.eventService.findAssignmentById(eventId)
   }
 
@@ -85,13 +87,6 @@ export class EventController {
     const uniqueUserIds = new Set(userIds)
     if (uniqueUserIds.size !== userIds.length) {
       throw new HttpException("Un utilisateur ne peut pas être assigné plusieurs fois au même événement", HttpStatus.BAD_REQUEST)
-    }
-
-    // Vérifier que seul un userId soit affecté à un abilityId
-    const abilityIds = assignments.map((a) => a.abilityId)
-    const uniqueAbilityIds = new Set(abilityIds)
-    if (uniqueAbilityIds.size !== abilityIds.length) {
-      throw new HttpException("Une tâche ne peut pas être assignée à plusieurs utilisateurs dans le même événement", HttpStatus.BAD_REQUEST)
     }
     await this.userHasEventAndAbilityService.create(eventId, userAssignment)
   }
