@@ -39,9 +39,7 @@ export class EventController {
 
   @RoleLevel(70)
   @Get(":id/assignment")
-  async findAssignmentById(
-    @Param("id", ParseIntPipe) eventId: number,
-  ): Promise<{
+  async findAssignmentById(@Param("id", ParseIntPipe) eventId: number): Promise<{
     abilities: Ability[]
     assignments: { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }[]
   }> {

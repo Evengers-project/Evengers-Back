@@ -16,5 +16,5 @@ export class UpdatePresetDto {
   @ArrayNotEmpty()
   @ArrayUnique()
   @IsInt({ each: true })
-  abilityId?: number[]
+  abilityIds?: number[]
 }
