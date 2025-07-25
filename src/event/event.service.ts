@@ -132,12 +132,12 @@ export class EventService {
     return event
   }
 
-  async update(id: number, data: UpdateEventFormDto): Promise<void> {
+  async update(id: number, data: UpdateEventFormDto, typeId: string): Promise<void> {
     await this.prisma.event.update({
       where: { id },
       data: {
         name: data.name,
-        type: { connect: { id: Number(data.typeId) } },
+        type: { connect: { id: Number(typeId) } },
         address: { connect: { id: Number(data.addressId) } },
         startDate: new Date(data.startDate),
         endDate: new Date(data.endDate),

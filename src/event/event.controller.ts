@@ -39,9 +39,7 @@ export class EventController {
 
   @RoleLevel(70)
   @Get(":id/assignment")
-  async findAssignmentById(
-    @Param("id", ParseIntPipe) eventId: number,
-  ): Promise<{
+  async findAssignmentById(@Param("id", ParseIntPipe) eventId: number): Promise<{
     abilities: Ability[]
     assignments: { ability_id: number; users: { userId: number; availabilityId: number; firstname?: string; lastname?: string }[] }[]
   }> {
@@ -130,7 +128,7 @@ export class EventController {
     //check si addresse deja existante si non la creer
     const addressExist = await this.address.findOne(body.form.address, body.form.city, body.form.country, body.form.zipCode.toString())
     if (addressExist) {
-      await this.eventService.update(body.id, body.form)
+      await this.eventService.update(body.id, body.form, body.typeId)
     } else {
       const addressCreate = await this.address.create({
         location: body.form.address,
@@ -139,7 +137,7 @@ export class EventController {
         zipCode: body.form.zipCode.toString(),
       })
       body.form.addressId = addressCreate.id
-      await this.eventService.update(body.id, body.form)
+      await this.eventService.update(body.id, body.form, body.typeId)
     }
   }
 
