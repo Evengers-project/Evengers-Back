@@ -21,6 +21,7 @@ import { EventHasAbilityModule } from "./eventHasAbility/eventHasAbility.module"
 import { NotificationModule } from "./notification/notification.module"
 import { UserhasnotificationModule } from "./userHasNotification/userHasNotification.module"
 import { UserHasEventModule } from "./userHasEvent/userHasEvent.module"
+import { GeoLocModule } from './geoLoc/geoLoc.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { UserHasEventModule } from "./userHasEvent/userHasEvent.module"
     EventHasAbilityModule,
     AssociationModule,
     UserHasEventModule,
+    GeoLocModule,
   ],
   controllers: [],
   providers: [
