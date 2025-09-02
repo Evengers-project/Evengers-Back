@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
-import { UpdateEventFormDto } from "./dto.ts/UpdateEventDto"
-import { FilterEventDto } from "./dto.ts/FilterEventDto"
+import { UpdateEventFormDto } from "./dto/UpdateEventDto"
+import { FilterEventDto } from "./dto/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
 

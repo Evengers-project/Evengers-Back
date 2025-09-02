@@ -3,7 +3,7 @@ import { PrismaService } from "prisma/prisma.service"
 import { CreateProfileDtoPayload } from "./dto/CreateProfileDto"
 import { Event, Profile } from "@prisma/client"
 import { UpdateProfileDto } from "./dto/UpdateProfileDto"
-import { FilterProfileDto } from "src/event/dto.ts/FilterProfileDto"
+import { FilterProfileDto } from "src/event/dto/FilterProfileDto"
 
 @Injectable()
 export class ProfileService {
