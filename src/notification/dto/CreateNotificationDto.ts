@@ -1,5 +1,5 @@
 import { $Enums } from "@prisma/client"
-import { IsEnum, IsNotEmpty, IsString, MaxLength } from "class-validator"
+import { IsEnum, IsNotEmpty, IsNumber, IsString, MaxLength } from "class-validator"
 
 export class CreateNotificationDto {
   @IsString()
@@ -18,4 +18,8 @@ export class CreateNotificationDto {
   @IsEnum($Enums.NotificationType)
   @IsNotEmpty()
   type: $Enums.NotificationType
+
+  @IsNumber()
+  @IsNotEmpty()
+  userId: number // pour test Postman
 }

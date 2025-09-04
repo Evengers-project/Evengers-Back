@@ -9,10 +9,15 @@ async function bootstrap() {
   app.enableCors({
     origin: ["http://localhost:5173"],
     methods: ["GET", "PUT", "POST", "PATCH", "DELETE"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
   app.useGlobalFilters(new HttpExceptionFilter(), new PrismaExceptionFilter())
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
-  await app.listen(process.env.PORT ?? 3000)
+  //await app.listen(process.env.PORT ?? 3000)
+
+  const port = Number(process.env.PORT ?? 3000)
+  await app.listen(port, "127.0.0.1")
+  const url = await app.getUrl()
+  console.log(`Flux SSE disponible : http://localhost:${port}/events/stream`)
 }
 bootstrap()

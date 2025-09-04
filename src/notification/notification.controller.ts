@@ -3,6 +3,7 @@ import { CreateNotificationDto } from "./dto/CreateNotificationDto"
 import { NotificationService } from "./notification.service"
 import { RoleLevel } from "src/utils/decorators/role/role-level.decorator"
 import { Notification } from "@prisma/client"
+import { Public } from "src/utils/decorators/auth/public.decorator"
 
 @Controller("notification")
 export class NotificationController {
@@ -14,7 +15,8 @@ export class NotificationController {
     return this.notificationService.findAllById(userId)
   }
 
-  @RoleLevel(70)
+  @Public()
+  //@RoleLevel(70)
   @Post()
   async create(@Body() body: CreateNotificationDto): Promise<void> {
     await this.notificationService.create(body)
