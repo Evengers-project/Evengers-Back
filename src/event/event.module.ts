@@ -5,9 +5,10 @@ import { EventHasAbilityModule } from "src/eventHasAbility/eventHasAbility.modul
 import { UserHasEventAndAbilityModule } from "src/userHasEventAndAbility/userHasEventAndAbility.module"
 import { UserHasEventModule } from "src/userHasEvent/userHasEvent.module"
 import { AddressModule } from "src/address/address.module"
+import { NotifSSEModule } from "src/notif-sse/notifSSE.module"
 
 @Module({
-  imports: [EventHasAbilityModule, UserHasEventAndAbilityModule, UserHasEventModule, AddressModule],
+  imports: [EventHasAbilityModule, UserHasEventAndAbilityModule, UserHasEventModule, AddressModule, NotifSSEModule],
   exports: [EventService],
   controllers: [EventController],
   providers: [EventService],

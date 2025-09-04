@@ -4,10 +4,14 @@ import { UpdateEventFormDto } from "./dto.ts/UpdateEventDto"
 import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { CreateEventServiceDto } from "src/address/dto/CreateEventServiceDto"
+import { NotifSSEService } from "src/notif-sse/notifSSE.service"
 
 @Injectable()
 export class EventService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private notifSSE: NotifSSEService,
+  ) {}
 
   async findAll(filter?: FilterEventDto): Promise<Event[]> {
     return this.prisma.event.findMany({
@@ -129,6 +133,9 @@ export class EventService {
         type: { connect: { id: typeId } },
       },
     })
+
+    this.notifSSE.broadcast(`Nouvel événement créé : ${event.name}`)
+
     return event
   }
 

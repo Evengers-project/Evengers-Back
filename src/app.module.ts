@@ -22,6 +22,10 @@ import { NotificationModule } from "./notification/notification.module"
 import { UserhasnotificationModule } from "./userHasNotification/userHasNotification.module"
 import { UserHasEventModule } from "./userHasEvent/userHasEvent.module"
 import { GeoLocModule } from './geoLoc/geoLoc.module';
+import { SseController } from "./websocket/sse.controller"
+import { ChatGateway } from "./websocket/websocket.gateway"
+import { NotifSSEController } from "./notif-sse/notifSSE.controller"
+import { NotifSSEModule } from "./notif-sse/notifSSE.module"
 
 @Module({
   imports: [
@@ -46,9 +50,11 @@ import { GeoLocModule } from './geoLoc/geoLoc.module';
     AssociationModule,
     UserHasEventModule,
     GeoLocModule,
+    NotifSSEModule,
   ],
   controllers: [],
   providers: [
+    //ChatGateway,
     {
       provide: APP_GUARD,
       useClass: AuthGuard,
