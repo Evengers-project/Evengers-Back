@@ -23,6 +23,7 @@ export class UpdateEventFormDto {
   endDate: string
 
   @IsOptional()
+  @IsNumber()
   @IsNotEmpty()
   peopleExpected?: number
 
