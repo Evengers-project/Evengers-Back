@@ -25,7 +25,7 @@ export class UpdateEventFormDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  peopleExpected?: string
+  peopleExpected?: number
 
   @IsOptional()
   eventPicture?: string
