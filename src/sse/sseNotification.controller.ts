@@ -1,15 +1,15 @@
 import { Controller, Get, Sse } from "@nestjs/common"
 import { Observable, filter, interval, map, merge, startWith } from "rxjs"
-import { NotificationService, SseNotification } from "src/notification/notification.service"
 import { Public } from "src/utils/decorators/auth/public.decorator"
+import { SseNotification, SSENotificationService } from "./sseNotification.service"
 
 interface MessageEvent {
   data: string
 }
 
 @Controller("events")
-export class SseController {
-  constructor(private readonly notificationService: NotificationService) {}
+export class SseNotificationController {
+  constructor(private readonly notificationService: SSENotificationService) {}
 
   @Public()
   @Get("stream")
