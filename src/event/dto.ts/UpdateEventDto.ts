@@ -23,7 +23,6 @@ export class UpdateEventFormDto {
   endDate: string
 
   @IsOptional()
-  @IsString()
   @IsNotEmpty()
   peopleExpected?: number
 
@@ -51,9 +50,9 @@ export class UpdateEventFormDto {
   city: string
 
   @IsOptional()
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  zipCode: number
+  zipCode: string
 
   @IsOptional()
   @IsString()
