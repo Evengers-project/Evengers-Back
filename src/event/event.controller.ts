@@ -13,6 +13,7 @@ import { FilterEventDto } from "./dto.ts/FilterEventDto"
 import { Ability, Event } from "@prisma/client"
 import { AddressService } from "src/address/address.service"
 import { UserService } from "src/user/user.service"
+import { NotificationService } from "src/notification/notification.service"
 
 @Controller("event")
 export class EventController {
@@ -22,12 +23,14 @@ export class EventController {
     private readonly userHasEventAndAbilityService: UserHasEventAndAbilityService,
     private readonly userHasEventService: UserHasEventService,
     private readonly address: AddressService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   @RoleLevel(20)
   @Get()
   async findAll(@Query() filter?: FilterEventDto): Promise<Event[]> {
     //Va chercher tous les events avec les filtres optionnels
+    this.notificationService.emit("get all event !")
     return this.eventService.findAll(filter)
   }
 

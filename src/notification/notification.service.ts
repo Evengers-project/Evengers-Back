@@ -2,10 +2,21 @@ import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { CreateNotificationDto } from "./dto/CreateNotificationDto"
 import { Notification } from "@prisma/client"
+import { Subject } from "rxjs"
 
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private subject = new Subject<any>()
+
+  get notif() {
+    return this.subject.asObservable()
+  }
+
+  emit(notif: any) {
+    this.subject.next(notif)
+  }
 
   async findAllById(userId: number): Promise<Notification[]> {
     return this.prisma.notification.findMany({

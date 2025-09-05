@@ -7,5 +7,6 @@ import { UserhasnotificationModule } from "src/userHasNotification/userHasNotifi
   imports: [UserhasnotificationModule],
   controllers: [NotificationController],
   providers: [NotificationService],
+  exports: [NotificationService],
 })
 export class NotificationModule {}
