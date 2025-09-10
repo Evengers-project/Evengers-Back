@@ -23,9 +23,9 @@ export class UpdateEventFormDto {
   endDate: string
 
   @IsOptional()
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  peopleExpected?: string
+  peopleExpected?: number
 
   @IsOptional()
   eventPicture?: string
@@ -51,9 +51,9 @@ export class UpdateEventFormDto {
   city: string
 
   @IsOptional()
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  zipCode: number
+  zipCode: string
 
   @IsOptional()
   @IsString()
