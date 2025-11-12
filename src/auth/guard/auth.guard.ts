@@ -30,8 +30,6 @@ export class AuthGuard implements CanActivate {
       })
       request.user = payload
     } catch (error) {
-      console.log("error", error)
-
       throw new UnauthorizedException(error)
     }
     return true
